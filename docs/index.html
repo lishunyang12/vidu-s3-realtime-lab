@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vidu S3 · Avatar 实时测速</title>
+<link rel="stylesheet" href="style.css">
+<header><div class="bar"><strong>Vidu S3 <span>/ Avatar</span></strong><nav><a href="https://github.com/lishunyang12/vidu-s3-realtime-lab#readme">GPU Recipe ↗</a></nav></div></header>
+<main>
+<h1>生成 10 秒视频，<br>需要多久？</h1>
+<p class="intro">在同一段音视频上比较生成耗时、播放时长和实时倍率。</p>
+<section class="card" aria-labelledby="run-title">
+<div class="title"><h2 id="run-title">生成速度</h2><label>测试记录 <select id="record"></select></label></div>
+<p id="context"></p>
+<div class="metrics" aria-live="polite"><div><strong id="speed"></strong><small>实时倍率</small></div><div><strong id="fps"></strong><small>生成帧 / 秒</small></div><div><strong id="wall"></strong><small>请求耗时 / 秒</small></div></div>
+<div id="bars" aria-label="耗时对比"><div class="bar-label"><span>成片时长</span><output id="clipLabel"></output></div><div class="track"><div id="clipBar"></div></div>
+<div class="bar-label"><span>生成耗时</span><output id="wallLabel"></output></div><div class="track"><div id="wallBar"></div></div></div>
+<p id="gap"></p>
+<p id="credit"><a href="https://github.com/vllm-project/vllm-omni/pull/11808">查看 PR 作者的测试记录 ↗</a></p>
+</section>
+<section class="card"><h2>查看自己的 GPU 结果</h2><p>用 recipe 生成 report.json 和 MP4。文件只在当前浏览器读取。</p>
+<div class="inputs"><label>导入测速报告 <input type="file" id="report" accept=".json,application/json"></label><label>播放本地成片 <input type="file" id="movie" accept="video/mp4,.mp4"></label></div>
+<p id="feedback" role="status"></p><video id="player" controls playsinline hidden></video><p id="videoStatus" role="status"></p></section>
+<section class="live"><div><h2>体验实时 Avatar</h2><p>在 Vidu 官方服务中与角色互动。上方是 vLLM-Omni 离线整片测速。</p></div><a class="button" href="https://www.vidu.com/vidu-stream/avatar">进入官方体验 ↗</a></section>
+</main>
+<footer><a href="https://github.com/lishunyang12/vidu-s3-realtime-lab">源码与运行说明</a><span>Vidu S3 / vLLM-Omni</span></footer>
+<script src="app.js"></script></html>

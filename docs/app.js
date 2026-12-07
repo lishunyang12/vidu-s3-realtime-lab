@@ -1,0 +1,59 @@
+"use strict";
+const el = id => document.getElementById(id);
+const baseline = [
+  {label:"PR · Avatar Mini", frames:241, clip_s:10.04, wall_s:152.9, context:"RTX 5090 · 主模型单卡，文本编码器使用第二张卡 · 768 × 1376"},
+  {label:"PR · Avatar Pro", frames:241, clip_s:10.04, wall_s:207, context:"4 × RTX 5090 · TP4 · 768 × 1376"}
+];
+let records = baseline.slice();
+function selectRecord(index) {
+  const r = records[index];
+  const x = r.clip_s / r.wall_s;
+  el("context").textContent = r.context;
+  el("speed").textContent = x.toFixed(3) + "×";
+  el("fps").textContent = (r.frames / r.wall_s).toFixed(2);
+  el("wall").textContent = r.wall_s.toFixed(2);
+  el("gap").textContent = x >= 1 ? "这次整片吞吐已达到 1× 实时。" : "同样输出要达到 1× 实时，还需要 " + (1/x).toFixed(2) + " 倍提速。";
+  const longest = Math.max(r.wall_s, r.clip_s);
+  for (const [id, value] of [["clip", r.clip_s], ["wall", r.wall_s]]) {
+    el(id + "Label").textContent = value.toFixed(2) + " s";
+    el(id + "Bar").style.width = 100 * value / longest + "%";
+  }
+  el("credit").hidden = index >= baseline.length;
+}
+function options(selected) {
+  el("record").replaceChildren(...records.map((r, i) => new Option(r.label, String(i))));
+  el("record").selectedIndex = selected;
+  selectRecord(selected);
+}
+options(0);
+el("record").onchange = e => selectRecord(e.target.selectedIndex);
+el("report").onchange = async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    if (file.size > 2000000) throw Error();
+    const data = JSON.parse(await file.text());
+    if (data.schema !== "vidu-avatar-bench-v1" || !Array.isArray(data.runs) || !data.runs.length) throw Error();
+    const rows = data.runs.map(r => {
+      if (![r.frames, r.clip_s, r.wall_s].every(v => Number.isFinite(v) && v > 0)) throw Error();
+      const phase = r.phase === "first" ? "首次" : "热请求";
+      return {...r, label:"本机 · " + phase + " " + r.file, context:[data.gpu, "SP" + data.sp, data.area + " 面积档", r.width + " × " + r.height].join(" · ")};
+    });
+    records = baseline.concat(rows);
+    options(baseline.length + (rows.length > 1 ? 1 : 0));
+    el("feedback").textContent = "已读取 " + rows.length + " 次请求，可在测试记录中切换。";
+  } catch {
+    el("feedback").textContent = "读取失败，请选择 bench.py 生成的完整 report.json。";
+  }
+};
+let movieURL;
+el("movie").onchange = e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (movieURL) URL.revokeObjectURL(movieURL);
+  movieURL = URL.createObjectURL(file);
+  el("player").src = movieURL;
+  el("player").hidden = false;
+  el("videoStatus").textContent = "本地播放 · " + file.name;
+};
+el("player").onerror = () => {el("videoStatus").textContent = "浏览器无法解码所选文件，请使用 H.264 MP4。";};

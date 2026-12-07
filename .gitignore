@@ -1,0 +1,7 @@
+.venv/
+.vendor/
+__pycache__/
+inputs/
+runs/
+weights/
+.env
