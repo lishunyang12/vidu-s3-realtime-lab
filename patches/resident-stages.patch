@@ -1,0 +1,89 @@
+diff --git a/vllm_omni/diffusion/models/vidu_s3/pipeline_vidu_s3.py b/vllm_omni/diffusion/models/vidu_s3/pipeline_vidu_s3.py
+index 678d0f1..db8673c 100644
+--- a/vllm_omni/diffusion/models/vidu_s3/pipeline_vidu_s3.py
++++ b/vllm_omni/diffusion/models/vidu_s3/pipeline_vidu_s3.py
+@@ -195,4 +195,5 @@ class ViduS3Pipeline(nn.Module, SupportImageInput, SupportAudioInput, SupportAud
+             raise ValueError("text_encoder_device requires tensor_parallel_size=1")
+         self.text_encoder_device = torch.device(cfg.get("text_encoder_device") or get_local_device())
++        self.keep_stages_resident = bool(cfg.get("keep_stages_resident", False))
+         self.revision = od_config.revision
+         self.model_root = resolve_model_root(str(od_config.model), self.revision, variant_str)
+@@ -396,5 +397,11 @@ class ViduS3Pipeline(nn.Module, SupportImageInput, SupportAudioInput, SupportAud
+         # One stage at a time: the VAE is released before the backbone loads,
+         # so the two never share a card.
+-        vae = self.load_vae()
++        if self.keep_stages_resident:
++            if self.vae is None:
++                self.vae = self.load_vae()
++            self.vae.reset_stream()
++            vae = self.vae
++        else:
++            vae = self.load_vae()
+         try:
+             if task == "avatar":
+@@ -452,5 +459,6 @@ class ViduS3Pipeline(nn.Module, SupportImageInput, SupportAudioInput, SupportAud
+         finally:
+             del vae
+-            self.release()
++            if not self.keep_stages_resident:
++                self.release()
+ 
+         # ── stage: backbone denoise (backbone only) ───────────────────────────
+@@ -459,5 +467,6 @@ class ViduS3Pipeline(nn.Module, SupportImageInput, SupportAudioInput, SupportAud
+         if task == "avatar":
+             reference = ref_latent
+-        self.backbone = self.load_backbone()
++        if self.backbone is None:
++            self.backbone = self.load_backbone()
+         try:
+             windows = self.run_backbone(
+@@ -475,6 +484,7 @@ class ViduS3Pipeline(nn.Module, SupportImageInput, SupportAudioInput, SupportAud
+             windows = [window.cpu() for window in windows]
+         finally:
+-            self.backbone = None
+-            self.release()
++            if not self.keep_stages_resident:
++                self.backbone = None
++                self.release()
+ 
+         # ── stage: refiner + causal VAE decode ────────────────────────────────
+@@ -524,6 +534,8 @@ class ViduS3Pipeline(nn.Module, SupportImageInput, SupportAudioInput, SupportAud
+         remaining = num_frames
+         try:
+-            self.refiner = self.load_refiner()
+-            self.vae = self.load_vae()
++            if self.refiner is None:
++                self.refiner = self.load_refiner()
++            if self.vae is None:
++                self.vae = self.load_vae()
+             for i, lr in enumerate(windows):
+                 lr = lr.to(self.device)
+@@ -554,6 +566,12 @@ class ViduS3Pipeline(nn.Module, SupportImageInput, SupportAudioInput, SupportAud
+                 start += lr.size(2)
+         finally:
+-            self.refiner = self.vae = None
+-            self.release()
++            if self.keep_stages_resident:
++                if self.refiner is not None:
++                    self.refiner.reset()
++                if self.vae is not None:
++                    self.vae.reset_stream()
++            else:
++                self.refiner = self.vae = None
++                self.release()
+         return video_frames
+ 
+diff --git a/vllm_omni/diffusion/models/vidu_s3/vae.py b/vllm_omni/diffusion/models/vidu_s3/vae.py
+index cf10838..a4c00e8 100644
+--- a/vllm_omni/diffusion/models/vidu_s3/vae.py
++++ b/vllm_omni/diffusion/models/vidu_s3/vae.py
+@@ -325,4 +325,9 @@ class ViduS3VideoCodec(nn.Module):
+     # ── decode ───────────────────────────────────────────────────────────────
+ 
++    def reset_stream(self) -> None:
++        """Drop per-video causal history while retaining the codec weights."""
++        self.vae.clear_cache()
++        self.causal_decode_started = False
++
+     @torch.inference_mode()
+     def decode_chunk(self, z: torch.Tensor) -> torch.Tensor:

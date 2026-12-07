@@ -1,4 +1,4 @@
-"""Measure time to a complete playable Vidu S3 Avatar Mini MP4."""
+"""Measure time to a complete playable Vidu S3 Avatar Mini or Pro MP4."""
 import argparse
 import hashlib
 import json
@@ -24,6 +24,7 @@ def main():
     parser.add_argument("--audio", type=Path, required=True)
     parser.add_argument("--prompt", default="The presenter speaks to the camera.")
     parser.add_argument("--frames", type=int, default=241)
+    parser.add_argument("--resident", action="store_true", help="Reuse stages across requests (requires the optional patch)")
     parser.add_argument("--area", choices=["384", "512"], default="512")
     parser.add_argument("--variant", choices=["avatar-mini", "avatar-pro"], default="avatar-mini")
     parser.add_argument("--sp", choices=[1, 2, 4], type=int, default=1)
@@ -51,6 +52,8 @@ def main():
         parser.error("Insufficient visible GPUs for the requested parallel configuration")
     args.out.mkdir(parents=True, exist_ok=False)
     config = {"model_variant": args.variant}
+    if args.resident:
+        config["keep_stages_resident"] = True
     if args.text_device:
         config["text_encoder_device"] = args.text_device
     start = time.perf_counter()
@@ -60,7 +63,7 @@ def main():
     try:
         report = {
             "schema": "vidu-avatar-bench-v1", "variant": args.variant, "seed": 42,
-            "area": args.area, "sp": args.sp, "tp": parallel.get("tensor_parallel_size", 1),
+            "area": args.area, "sp": args.sp, "tp": parallel.get("tensor_parallel_size", 1), "resident": args.resident,
             "text_device": args.text_device or ("sharded" if args.variant == "avatar-pro" else "rank0"),
             "gpu": torch.cuda.get_device_name(0), "torch": str(torch.__version__),
             "startup_s": startup, "runs": [],

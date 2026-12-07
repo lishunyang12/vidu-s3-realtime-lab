@@ -72,6 +72,30 @@ window.viduMeasurements = [
     "report": "reports/b200-mini4-512.json"
   },
   {
+    "label": "B200 · Mini SP4 常驻 · 384 · 热请求 1",
+    "wall_s": 18.83507175900013,
+    "clip_s": 10.041667,
+    "frames": 241,
+    "context": "NVIDIA B200 · Mini SP4 常驻 · 面积档 384 · 576 × 1024",
+    "report": "reports/b200-mini4-resident-384.json"
+  },
+  {
+    "label": "B200 · Mini SP4 常驻 · 384 · 热请求 2",
+    "wall_s": 18.40671491499961,
+    "clip_s": 10.041667,
+    "frames": 241,
+    "context": "NVIDIA B200 · Mini SP4 常驻 · 面积档 384 · 576 × 1024",
+    "report": "reports/b200-mini4-resident-384.json"
+  },
+  {
+    "label": "B200 · Mini SP4 常驻 · 384 · 首次",
+    "wall_s": 34.99592639599723,
+    "clip_s": 10.041667,
+    "frames": 241,
+    "context": "NVIDIA B200 · Mini SP4 常驻 · 面积档 384 · 576 × 1024",
+    "report": "reports/b200-mini4-resident-384.json"
+  },
+  {
     "label": "B200 · Pro TP4 · 512 · 热请求 1",
     "wall_s": 84.82362686499982,
     "clip_s": 10.041667,
@@ -142,6 +166,54 @@ window.viduMeasurements = [
     "frames": 241,
     "context": "NVIDIA RTX PRO 6000 Blackwell Server Edition · Mini SP1 · 面积档 512 · 768 × 1376",
     "report": "reports/rtx-pro6000-mini1-512.json"
+  },
+  {
+    "label": "RTX PRO 6000 · Mini SP4 · 512 · 热请求 1",
+    "wall_s": 57.7259643819998,
+    "clip_s": 10.041667,
+    "frames": 241,
+    "context": "NVIDIA RTX PRO 6000 Blackwell Server Edition · Mini SP4 · 面积档 512 · 768 × 1376",
+    "report": "reports/rtx-pro6000-mini4-512.json"
+  },
+  {
+    "label": "RTX PRO 6000 · Mini SP4 · 512 · 热请求 2",
+    "wall_s": 49.39292676601326,
+    "clip_s": 10.041667,
+    "frames": 241,
+    "context": "NVIDIA RTX PRO 6000 Blackwell Server Edition · Mini SP4 · 面积档 512 · 768 × 1376",
+    "report": "reports/rtx-pro6000-mini4-512.json"
+  },
+  {
+    "label": "RTX PRO 6000 · Mini SP4 · 512 · 首次",
+    "wall_s": 81.46021646098234,
+    "clip_s": 10.041667,
+    "frames": 241,
+    "context": "NVIDIA RTX PRO 6000 Blackwell Server Edition · Mini SP4 · 面积档 512 · 768 × 1376",
+    "report": "reports/rtx-pro6000-mini4-512.json"
+  },
+  {
+    "label": "RTX PRO 6000 · Pro TP4 · 512 · 热请求 1",
+    "wall_s": 77.38993624399882,
+    "clip_s": 10.041667,
+    "frames": 241,
+    "context": "NVIDIA RTX PRO 6000 Blackwell Server Edition · Pro TP4 · 面积档 512 · 768 × 1376",
+    "report": "reports/rtx-pro6000-pro4-512.json"
+  },
+  {
+    "label": "RTX PRO 6000 · Pro TP4 · 512 · 热请求 2",
+    "wall_s": 76.10317628600751,
+    "clip_s": 10.041667,
+    "frames": 241,
+    "context": "NVIDIA RTX PRO 6000 Blackwell Server Edition · Pro TP4 · 面积档 512 · 768 × 1376",
+    "report": "reports/rtx-pro6000-pro4-512.json"
+  },
+  {
+    "label": "RTX PRO 6000 · Pro TP4 · 512 · 首次",
+    "wall_s": 100.63983559899498,
+    "clip_s": 10.041667,
+    "frames": 241,
+    "context": "NVIDIA RTX PRO 6000 Blackwell Server Edition · Pro TP4 · 面积档 512 · 768 × 1376",
+    "report": "reports/rtx-pro6000-pro4-512.json"
   }
 ];
 window.viduProfiles = [
@@ -177,6 +249,16 @@ window.viduProfiles = [
   },
   {
     "gpu": "B200",
+    "mode": "Mini SP4 常驻",
+    "area": "384",
+    "resolution": "576 × 1024",
+    "repeats": 2,
+    "seconds": 18.62089333699987,
+    "speed": 0.5393401636370241,
+    "report": "reports/b200-mini4-resident-384.json"
+  },
+  {
+    "gpu": "B200",
     "mode": "Pro TP4",
     "area": "512",
     "resolution": "768 × 1376",
@@ -204,5 +286,25 @@ window.viduProfiles = [
     "seconds": 84.50803908451053,
     "speed": 0.11882523445885232,
     "report": "reports/rtx-pro6000-mini1-512.json"
+  },
+  {
+    "gpu": "RTX PRO 6000",
+    "mode": "Mini SP4",
+    "area": "512",
+    "resolution": "768 × 1376",
+    "repeats": 2,
+    "seconds": 53.55944557400653,
+    "speed": 0.18862790010357405,
+    "report": "reports/rtx-pro6000-mini4-512.json"
+  },
+  {
+    "gpu": "RTX PRO 6000",
+    "mode": "Pro TP4",
+    "area": "512",
+    "resolution": "768 × 1376",
+    "repeats": 2,
+    "seconds": 76.74655626500316,
+    "speed": 0.13085111884079964,
+    "report": "reports/rtx-pro6000-pro4-512.json"
   }
 ];

@@ -14,6 +14,18 @@
 
 PR 作者用 RTX 5090 跑 Mini Avatar，主模型一张卡、文本编码器另一张卡。生成 241 帧耗时 152.9 秒，约 1.58 帧/秒、0.066×。达到同画幅 1× 需约 15.2 倍提速。各卡型结果以原始测速报告为准。[作者的测试记录](https://github.com/vllm-project/vllm-omni/pull/11808)
 
+## 实测记录
+
+同一官方人像和语音，seed 42。每组先跑一次首次请求，再跑两次热请求。下表记录生成 241 帧带声 MP4 的热请求耗时中位数。输出按 24 fps 播放，时长 10.04 秒。倍率按每次成片时长除以生成耗时后取中位数。
+
+| GPU | Mini 单卡 · 512 | Mini 四卡 SP4 · 512 | Pro 四卡 TP4 · 512 |
+| --- | ---: | ---: | ---: |
+| B200 | 52.63 秒 | 32.84 秒 | 84.77 秒 |
+| H200 | 139.28 秒 | 待测 | 待测 |
+| RTX PRO 6000 Blackwell Server Edition，96 GB | 84.51 秒 | 53.56 秒 | 76.75 秒 |
+
+512 面积档输出 768 × 1376。B200 四卡 Mini 切到 384 面积档，输出 576 × 1024，热请求为 23.90 秒。保持模型阶段常驻显存后，两次热请求分别为 18.84 和 18.41 秒，中位数 18.62 秒，约 0.539×。显存占用随常驻权重增加。每组的首次耗时与各次热请求见[原始报告](docs/reports)和[在线样片](https://lishunyang12.github.io/vidu-s3-realtime-lab/)。
+
 ## 环境与模型
 
 在 Linux GPU 节点准备 CUDA 13 兼容驱动、Python 3.12、uv、Git、FFmpeg（含 ffprobe）及可容纳模型的本地 SSD。缓存和模型建议预留至少 150 GB，另留环境空间。先用有权限的 Hugging Face 账号获取 T5Gemma 访问权。Vidu 权重许可将美国、英国、欧盟及韩国列为排除地区，另行书面授权按授权范围使用。[模型许可](https://huggingface.co/GensPI/Vidu-S3/blob/main/LICENSE) · [T5Gemma 权限](https://huggingface.co/google/t5gemma-9b-9b-prefixlm-it)
@@ -61,18 +73,28 @@ base=(--model "$VIDU_WORK/model" --image inputs/portrait.png --audio inputs/spee
 export HF_HUB_OFFLINE=1
 python bench.py "${base[@]}" --sp 1 --frames 25 --warm-runs 0 --out runs/smoke
 for sp in 1 2 4; do
-    python bench.py "${base[@]}" --sp "$sp" --frames 241 --area 512 --out "runs/512-sp$sp"
+    python bench.py "${base[@]}" --sp "$sp" --frames 241 --area 512 --warm-runs 2 --out "runs/512-sp$sp"
 done
-python bench.py "${base[@]}" --sp 4 --frames 241 --area 384 --out runs/384-sp4
+python bench.py "${base[@]}" --sp 4 --frames 241 --area 384 --warm-runs 2 --out runs/384-sp4
 ```
 
 循环需要同一节点上可见的 4 张 GPU。只有一张卡就只跑 SP1。在 32 GB 卡上，给命令加 `--text-device cpu`；示例的大显存卡默认把文本编码器放在 rank 0。保留足够主机内存给编码器与输出帧。384 是单独的低分辨率实验，比较速度时同时检查口型、细节和最终宽高。
 
-每组记录一次引擎启动、一次首次请求和默认三次热请求。`wall_s` 从调用 generate 到取得完整 MP4 字节，包含模型各阶段、视频编码和音频封装；写盘、ffprobe 和启动单独处理。每个 MP4 经 ffprobe 检查帧数、帧率及音视频编码。`report.json` 给出每次的生成 fps 和实时倍率，以及热请求中位数。24 fps 是播放速率，`generated_fps` 是每秒墙钟时间产生的帧数。
+每组记录一次引擎启动、一次首次请求和指定次数的热请求（本表两次，脚本默认三次）。`wall_s` 从调用 generate 到取得完整 MP4 字节，包含模型各阶段、视频编码和音频封装；写盘、ffprobe 和启动单独处理。每个 MP4 经 ffprobe 检查帧数、帧率及音视频编码。`report.json` 给出每次的生成 fps 和实时倍率，以及热请求中位数。24 fps 是播放速率，`generated_fps` 是每秒墙钟时间产生的帧数。
 
 ```bash
 ffprobe -v error -show_entries stream=codec_name,width,height,avg_frame_rate,nb_frames,duration,sample_rate \
     -of json runs/512-sp4/run-1.mp4
+```
+
+### B200 四卡重复请求
+
+在上述固定 checkout 应用常驻补丁，使用同一个引擎连续跑三次。这个选项保留主干、refiner 和视频 VAE 的权重，每条请求都重置因果解码历史。已验证四张 B200 的 Mini、384 面积档，两次热请求的 241 帧和音频均已完整解码。服务流式首帧延迟需另外测试。
+
+```bash
+git -C .vendor/omni apply "$PWD/patches/resident-stages.patch"
+python bench.py "${base[@]}" --variant avatar-mini --sp 4 --area 384 --frames 241 \
+  --resident --warm-runs 2 --out runs/b200-mini4-resident-384
 ```
 
 ## 实时交互用官方 Studio
@@ -103,7 +125,7 @@ hf download GensPI/Vidu-S3 --revision 7c4b7ba85b3d9fad8e88eb46010ab4bd595ecaf6 \
   --include 'avatar-pro/model_index.json' 'avatar-pro/backbone/quantized/*' --local-dir "$VIDU_WORK/model"
 export HF_HUB_OFFLINE=1
 python bench.py "${base[@]}" --variant avatar-pro --frames 25 --warm-runs 0 --out runs/pro-smoke
-python bench.py "${base[@]}" --variant avatar-pro --frames 241 --out runs/pro-512
+python bench.py "${base[@]}" --variant avatar-pro --frames 241 --warm-runs 2 --out runs/pro-512
 ```
 
 Pro 使用同节点四卡 TP4。对比 H200、B200 和 RTX PRO 6000 Blackwell Server Edition 时，保持 seed、音视频、帧数、面积档与输出检查一致。页面每组原始报告包含首次及热请求的墙钟时间，单位为秒。

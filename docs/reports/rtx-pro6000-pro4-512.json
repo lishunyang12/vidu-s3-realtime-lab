@@ -1,0 +1,51 @@
+{
+  "schema": "vidu-avatar-bench-v1",
+  "variant": "avatar-pro",
+  "seed": 42,
+  "area": "512",
+  "sp": 1,
+  "tp": 4,
+  "text_device": "sharded",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "torch": "2.14.0+cu130",
+  "startup_s": 19.427175204997184,
+  "runs": [
+    {
+      "file": "run-0.mp4",
+      "sha256": "ce6108c1577a0a1b08b32da2e7e983b4cef88bcbfebdda99d332fbc3bdc11009",
+      "phase": "first",
+      "wall_s": 100.63983559899498,
+      "clip_s": 10.041667,
+      "frames": 241,
+      "width": 768,
+      "height": 1376,
+      "realtime_x": 0.09977825321586951,
+      "generated_fps": 2.3946779976894828
+    },
+    {
+      "file": "run-1.mp4",
+      "sha256": "ce6108c1577a0a1b08b32da2e7e983b4cef88bcbfebdda99d332fbc3bdc11009",
+      "phase": "warm",
+      "wall_s": 77.38993624399882,
+      "clip_s": 10.041667,
+      "frames": 241,
+      "width": 768,
+      "height": 1376,
+      "realtime_x": 0.12975417072757542,
+      "generated_fps": 3.1140999940891962
+    },
+    {
+      "file": "run-2.mp4",
+      "sha256": "ce6108c1577a0a1b08b32da2e7e983b4cef88bcbfebdda99d332fbc3bdc11009",
+      "phase": "warm",
+      "wall_s": 76.10317628600751,
+      "clip_s": 10.041667,
+      "frames": 241,
+      "width": 768,
+      "height": 1376,
+      "realtime_x": 0.13194806695402386,
+      "generated_fps": 3.1667535017761246
+    }
+  ],
+  "median_warm_x": 0.13085111884079964
+}
