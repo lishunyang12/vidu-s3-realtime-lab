@@ -368,6 +368,54 @@ window.viduMeasurements = [
     "report": "reports/h200-mini1-512.json"
   },
   {
+    "label": "H200 · Mini SP4 · 512 · 热请求 1",
+    "wall_s": 42.68832205799845,
+    "clip_s": 10.041667,
+    "frames": 241,
+    "context": "NVIDIA H200 · Mini SP4 · 面积档 512 · 768 × 1376",
+    "report": "reports/h200-mini4-512.json"
+  },
+  {
+    "label": "H200 · Mini SP4 · 512 · 热请求 2",
+    "wall_s": 42.54957833200024,
+    "clip_s": 10.041667,
+    "frames": 241,
+    "context": "NVIDIA H200 · Mini SP4 · 面积档 512 · 768 × 1376",
+    "report": "reports/h200-mini4-512.json"
+  },
+  {
+    "label": "H200 · Mini SP4 · 512 · 首次",
+    "wall_s": 65.75903589199879,
+    "clip_s": 10.041667,
+    "frames": 241,
+    "context": "NVIDIA H200 · Mini SP4 · 面积档 512 · 768 × 1376",
+    "report": "reports/h200-mini4-512.json"
+  },
+  {
+    "label": "H200 · Pro TP4 · 512 · 热请求 1",
+    "wall_s": 100.02847421900515,
+    "clip_s": 10.041667,
+    "frames": 241,
+    "context": "NVIDIA H200 · Pro TP4 · 面积档 512 · 768 × 1376",
+    "report": "reports/h200-pro4-512.json"
+  },
+  {
+    "label": "H200 · Pro TP4 · 512 · 热请求 2",
+    "wall_s": 101.5205894699975,
+    "clip_s": 10.041667,
+    "frames": 241,
+    "context": "NVIDIA H200 · Pro TP4 · 面积档 512 · 768 × 1376",
+    "report": "reports/h200-pro4-512.json"
+  },
+  {
+    "label": "H200 · Pro TP4 · 512 · 首次",
+    "wall_s": 107.06097976499586,
+    "clip_s": 10.041667,
+    "frames": 241,
+    "context": "NVIDIA H200 · Pro TP4 · 面积档 512 · 768 × 1376",
+    "report": "reports/h200-pro4-512.json"
+  },
+  {
     "label": "RTX PRO 6000 · Mini SP1 · 512 · 热请求 1",
     "wall_s": 84.62895508701331,
     "clip_s": 10.041667,
@@ -580,6 +628,26 @@ window.viduProfiles = [
     "seconds": 139.28129192750202,
     "speed": 0.0721165572760394,
     "report": "reports/h200-mini1-512.json"
+  },
+  {
+    "gpu": "H200",
+    "mode": "Mini SP4",
+    "area": "512",
+    "resolution": "768 × 1376",
+    "repeats": 2,
+    "seconds": 42.61895019499934,
+    "speed": 0.23561569581973868,
+    "report": "reports/h200-mini4-512.json"
+  },
+  {
+    "gpu": "H200",
+    "mode": "Pro TP4",
+    "area": "512",
+    "resolution": "768 × 1376",
+    "repeats": 2,
+    "seconds": 100.77453184450133,
+    "speed": 0.09965035023284055,
+    "report": "reports/h200-pro4-512.json"
   },
   {
     "gpu": "RTX PRO 6000",
