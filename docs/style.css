@@ -1,2 +1,227 @@
-:root{color-scheme:light;--ink:#1b2825;--muted:#526561;--stroke:#b9c9c2;--mint:#b6f6d0;--deep:#174b3c;font:16px/1.6 "Inter","PingFang SC","Microsoft YaHei",sans-serif;background:#f3f6f1;color:var(--ink)}
-*{box-sizing:border-box}body{margin:0}header{border-bottom:1px solid var(--stroke)}.bar,main,footer{max-width:960px;margin:auto;padding:0 30px}.bar,footer,.title,.live,.bar-label{display:flex;align-items:center;justify-content:space-between;gap:16px}.bar{height:72px}.bar strong{font-size:22px;letter-spacing:-.04em}.bar span{font-weight:400;color:var(--muted)}a{color:var(--deep);text-underline-offset:.23em}.bar a,.button{text-decoration:none;font-weight:650}main{padding-top:52px}h1{font-size:clamp(36px,7vw,72px);line-height:1.12;letter-spacing:-.055em;margin:0}.intro{font-size:18px;color:var(--muted);margin:18px 0 32px}h2{font-size:23px;letter-spacing:-.035em;margin:0}p{margin:10px 0}.card,.live{background:#fff;border:1px solid var(--stroke);border-radius:14px;padding:clamp(18px,4vw,32px);margin-bottom:18px}.metrics{display:grid;grid-template-columns:repeat(3,1fr);margin:22px 0 20px}.metrics>div{border-left:1px solid var(--stroke);padding-left:18px}.metrics>div:first-child{border:0;padding-left:0}.metrics strong{display:block;font-size:clamp(26px,6vw,57px);font-weight:650;letter-spacing:-.06em;line-height:1.15;font-variant-numeric:tabular-nums}.metrics small,#context,.live p{color:var(--muted)}.bar-label{font-size:14px}.bar-label output{font-variant-numeric:tabular-nums}.track{height:9px;background:#edf2ed;border-radius:4px;margin:4px 0 9px}.track div{height:100%;border-radius:4px}#wallBar{background:#297b61}#clipBar{background:#73b88f}#gap{font-weight:600}#credit{margin-bottom:0;font-size:14px}select,input{font:inherit;max-width:100%}select{padding:4px 8px;background:#f3f6f1;color:var(--ink);border:1px solid var(--stroke);border-radius:5px}.inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.inputs label{display:grid;gap:5px;font-size:14px;font-weight:600}.inputs input{font-weight:400}video{width:100%;max-height:520px;background:#182421;border-radius:8px;margin-top:12px}p:empty{display:none}.live{background:#d9f2e3}.button{display:inline-block;padding:9px 15px;border-radius:7px;color:white;background:var(--deep);white-space:nowrap}footer{padding-top:12px;padding-bottom:36px;color:var(--muted);font-size:14px}a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #2a8067;outline-offset:3px}@media(max-width:620px){.bar,main,footer{padding-left:17px;padding-right:17px}.title,.live{align-items:flex-start;flex-direction:column}.inputs{grid-template-columns:1fr}.metrics>div{padding-left:8px}.metrics small{font-size:12px}}
+:root {
+  color-scheme: light;
+  --ink: #1b2825;
+  --muted: #526561;
+  --stroke: #b9c9c2;
+  --mint: #b6f6d0;
+  --deep: #174b3c;
+  font:
+    16px/1.6 "Inter",
+    "PingFang SC",
+    "Microsoft YaHei",
+    sans-serif;
+  background: #f3f6f1;
+  color: var(--ink);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+header {
+  border-bottom: 1px solid var(--stroke);
+}
+.bar,
+main,
+footer {
+  max-width: 960px;
+  margin: auto;
+  padding: 0 30px;
+}
+.bar,
+footer,
+.title,
+.live,
+.bar-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.bar {
+  height: 72px;
+}
+.bar strong {
+  font-size: 22px;
+  letter-spacing: -0.04em;
+}
+.bar span {
+  font-weight: 400;
+  color: var(--muted);
+}
+a {
+  color: var(--deep);
+  text-underline-offset: 0.23em;
+}
+.bar a,
+.button {
+  text-decoration: none;
+  font-weight: 650;
+}
+main {
+  padding-top: 52px;
+}
+h1 {
+  font-size: clamp(36px, 7vw, 72px);
+  line-height: 1.12;
+  letter-spacing: -0.055em;
+  margin: 0;
+}
+.intro {
+  font-size: 18px;
+  color: var(--muted);
+  margin: 18px 0 32px;
+}
+h2 {
+  font-size: 23px;
+  letter-spacing: -0.035em;
+  margin: 0;
+}
+p {
+  margin: 10px 0;
+}
+.card,
+.live {
+  background: #fff;
+  border: 1px solid var(--stroke);
+  border-radius: 14px;
+  padding: clamp(18px, 4vw, 32px);
+  margin-bottom: 18px;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 22px 0 20px;
+}
+.metrics > div {
+  border-left: 1px solid var(--stroke);
+  padding-left: 18px;
+}
+.metrics > div:first-child {
+  border: 0;
+  padding-left: 0;
+}
+.metrics strong {
+  display: block;
+  font-size: clamp(26px, 6vw, 57px);
+  font-weight: 650;
+  letter-spacing: -0.06em;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.metrics small,
+#context,
+.live p {
+  color: var(--muted);
+}
+.bar-label {
+  font-size: 14px;
+}
+.bar-label output {
+  font-variant-numeric: tabular-nums;
+}
+.track {
+  height: 9px;
+  background: #edf2ed;
+  border-radius: 4px;
+  margin: 4px 0 9px;
+}
+.track div {
+  height: 100%;
+  border-radius: 4px;
+}
+#wallBar {
+  background: #297b61;
+}
+#clipBar {
+  background: #73b88f;
+}
+#gap {
+  font-weight: 600;
+}
+#credit {
+  margin-bottom: 0;
+  font-size: 14px;
+}
+select,
+input {
+  font: inherit;
+  max-width: 100%;
+}
+select {
+  padding: 4px 8px;
+  background: #f3f6f1;
+  color: var(--ink);
+  border: 1px solid var(--stroke);
+  border-radius: 5px;
+}
+.inputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.inputs label {
+  display: grid;
+  gap: 5px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.inputs input {
+  font-weight: 400;
+}
+video {
+  width: 100%;
+  max-height: 520px;
+  background: #182421;
+  border-radius: 8px;
+  margin-top: 12px;
+}
+p:empty {
+  display: none;
+}
+.live {
+  background: #d9f2e3;
+}
+.button {
+  display: inline-block;
+  padding: 9px 15px;
+  border-radius: 7px;
+  color: white;
+  background: var(--deep);
+  white-space: nowrap;
+}
+footer {
+  padding-top: 12px;
+  padding-bottom: 36px;
+  color: var(--muted);
+  font-size: 14px;
+}
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #2a8067;
+  outline-offset: 3px;
+}
+@media (max-width: 620px) {
+  .bar,
+  main,
+  footer {
+    padding-left: 17px;
+    padding-right: 17px;
+  }
+  .title,
+  .live {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .inputs {
+    grid-template-columns: 1fr;
+  }
+  .metrics > div {
+    padding-left: 8px;
+  }
+  .metrics small {
+    font-size: 12px;
+  }
+}

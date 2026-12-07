@@ -76,7 +76,7 @@ ffprobe -v error -show_entries stream=codec_name,width,height,avg_frame_rate,nb_
 
 ## 实时交互用官方 Studio
 
-需要边说边播时，PR 的完整 MP4 接口测不到首帧。官方 Studio 已提供 H.264 流式引擎与浏览器客户端。另建 Python 3.14 环境，使用上游配套 attention wheels、8 张 GPU、有模型权限的 HF 登录和 Director 需要的 DashScope key。Key 只在 GPU 服务端输入。[固定版本的 Studio 快速启动](https://github.com/shengshu-ai/Vidu-S3/tree/8bbc0e7fa769264212d85b4ab2eb1d3572b6bf85#stream-in-real-time-with-s3-studio)
+需要边说边播时，PR 的完整 MP4 接口测不到首帧。官方 Studio 已提供 H.264 流式引擎与浏览器客户端。另开干净的终端，新建 Python 3.14 环境，使用上游配套 attention wheels、8 张 GPU、有模型权限的 HF 登录和 Director 需要的 DashScope key。Key 只在 GPU 服务端输入。[固定版本的 Studio 快速启动](https://github.com/shengshu-ai/Vidu-S3/tree/8bbc0e7fa769264212d85b4ab2eb1d3572b6bf85#stream-in-real-time-with-s3-studio)
 
 ```bash
 git clone https://github.com/shengshu-ai/Vidu-S3.git
@@ -84,7 +84,6 @@ cd Vidu-S3
 git checkout --detach 8bbc0e7fa769264212d85b4ab2eb1d3572b6bf85
 conda create -n vidu-studio python=3.14 pip -y
 conda activate vidu-studio
-unset HF_HUB_OFFLINE LD_PRELOAD
 python -m pip install -r requirements.txt
 hf auth login
 bash scripts/start-all.sh --local
