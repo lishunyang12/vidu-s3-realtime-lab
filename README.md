@@ -30,7 +30,7 @@ PR 作者用 RTX 5090 跑 Mini Avatar，主模型一张卡、文本编码器另�
 
 ## 环境与模型
 
-在 Linux GPU 节点准备 CUDA 13 兼容驱动、Python 3.12、uv、Git、FFmpeg（含 ffprobe）及可容纳模型的本地 SSD。缓存和模型建议预留至少 150 GB，另留环境空间。先用有权限的 Hugging Face 账号获取 T5Gemma 访问权。Vidu 权重许可将美国、英国、欧盟及韩国列为排除地区，另行书面授权按授权范围使用。[模型许可](https://huggingface.co/GensPI/Vidu-S3/blob/main/LICENSE) · [T5Gemma 权限](https://huggingface.co/google/t5gemma-9b-9b-prefixlm-it)
+在 Linux GPU 节点准备 CUDA 13 兼容驱动、Python 3.12、uv、Git、FFmpeg（含 ffprobe）及可容纳模型的本地 SSD。缓存和模型建议预留至少 150 GB，另留环境空间。先用有权限的 Hugging Face 账号获取 T5Gemma 访问权。Vidu 社区许可将美国、英国、欧盟及韩国列为排除地区。第二节的地域范围也适用于生成成片的使用和分发，排除地区所需的授权以许可方另行书面授权为准。[模型许可](https://huggingface.co/GensPI/Vidu-S3/blob/main/LICENSE) · [T5Gemma 权限](https://huggingface.co/google/t5gemma-9b-9b-prefixlm-it)
 
 以下命令在同一个 Bash 会话执行。先进入本 recipe 仓库，再选择大容量磁盘。
 
