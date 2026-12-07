@@ -1,8 +1,8 @@
-# Vidu S3 Avatar Mini 实时测速 recipe
+# Vidu S3 Avatar Mini / Pro 实时测速 recipe
 
 [打开测速工作台](https://lishunyang12.github.io/vidu-s3-realtime-lab/) · [官方实时 Avatar](https://www.vidu.com/vidu-stream/avatar)
 
-给同一张人像和同一段音频，测一条完整带声视频多久能交付。GPU 上运行 `bench.py`，浏览器打开生成的 MP4 和 JSON 即可回看和比较。GitHub Pages 负责播放与读数，推理在自己的 GPU 上运行。当前页面的预置成绩均来自 PR 作者。
+给同一张人像和同一段音频，测一条完整带声视频多久能交付。GPU 上运行 `bench.py`，浏览器打开生成的 MP4 和 JSON 即可回看和比较。GitHub Pages 负责播放与读数，推理在自己的 GPU 上运行。页面包含本项目的带声实测样片、GPU 测试记录和 PR 作者基线。
 
 ## 选卡和目标
 
@@ -12,7 +12,7 @@
 | 测单路吞吐 | 同节点 1、2、4 卡，Ulysses SP，固定 241 帧、输入和 seed | 热请求的成片时长 / 请求耗时 ≥ 1× |
 | 边说边播 | 官方 S3-Studio，发布的配置使用 8 卡，建议每卡至少 32 GB | 首帧延迟、稳态交付帧率、播放卡顿 |
 
-PR 作者用 RTX 5090 跑 Mini Avatar，主模型一张卡、文本编码器另一张卡。生成 241 帧耗时 152.9 秒，约 1.58 帧/秒、0.066×。达到同画幅 1× 需约 15.2 倍提速。B200 和 SP4 是待测配置，不能由卡数推导成绩。[作者的测试记录](https://github.com/vllm-project/vllm-omni/pull/11808)
+PR 作者用 RTX 5090 跑 Mini Avatar，主模型一张卡、文本编码器另一张卡。生成 241 帧耗时 152.9 秒，约 1.58 帧/秒、0.066×。达到同画幅 1× 需约 15.2 倍提速。各卡型结果以原始测速报告为准。[作者的测试记录](https://github.com/vllm-project/vllm-omni/pull/11808)
 
 ## 环境与模型
 
@@ -31,6 +31,7 @@ source "$VIDU_WORK/venv/bin/activate"
 git clone --filter=blob:none --no-checkout https://github.com/vllm-project/vllm-omni.git .vendor/omni
 git -C .vendor/omni fetch origin f19a3a8c0c6545e8cb95419c7d7a516895caf8e4
 git -C .vendor/omni checkout --detach FETCH_HEAD
+git -C .vendor/omni apply "$PWD/patches/vidu-release.patch"
 uv pip install vllm==0.34.0 --torch-backend=cu130
 uv pip install -e .vendor/omni av soundfile
 export OMNI_CUDNN_RUNTIME_DIR="$VIRTUAL_ENV/omni-cudnn-runtime"
@@ -90,3 +91,19 @@ bash scripts/start-all.sh --local
 ```
 
 在支持 WebCodecs H.264 的浏览器打开 `http://localhost:8000`。远程卡可用 `ssh -L 8000:127.0.0.1:8000 USER@GPU_HOST` 转发。在 Studio 的 Avatar 页面启动会话。单独记录提交输入到首个可播放画面的延迟，并记录连续 30 秒实际收到的帧数和卡顿次数。官方 Studio 与本 PR 的离线结果分开报告。
+
+## Avatar Pro 与跨卡型测试
+
+发布的量化权重使用 `gemm_backend` 标记 INT8 或 W4A8。附带的补丁让固定 PR 同时识别该字段和先前的 `precision` 字段，继续检查任务、模型类型、精度和分片索引。Mini 与 Pro 共用文本与音频编码器、视频编解码器及 Avatar refiner。要加入 Pro，只需另备约 89 GB 主干权重，总模型目录约 177 GB，环境与临时空间另计。
+
+```bash
+# 准备阶段需联网，生成阶段可以离线。
+unset HF_HUB_OFFLINE
+hf download GensPI/Vidu-S3 --revision 7c4b7ba85b3d9fad8e88eb46010ab4bd595ecaf6 \
+  --include 'avatar-pro/model_index.json' 'avatar-pro/backbone/quantized/*' --local-dir "$VIDU_WORK/model"
+export HF_HUB_OFFLINE=1
+python bench.py "${base[@]}" --variant avatar-pro --frames 25 --warm-runs 0 --out runs/pro-smoke
+python bench.py "${base[@]}" --variant avatar-pro --frames 241 --out runs/pro-512
+```
+
+Pro 使用同节点四卡 TP4。对比 H200、B200 和 RTX PRO 6000 Blackwell Server Edition 时，保持 seed、音视频、帧数、面积档与输出检查一致。页面每组原始报告包含首次及热请求的墙钟时间，单位为秒。

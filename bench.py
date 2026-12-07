@@ -25,6 +25,7 @@ def main():
     parser.add_argument("--prompt", default="The presenter speaks to the camera.")
     parser.add_argument("--frames", type=int, default=241)
     parser.add_argument("--area", choices=["384", "512"], default="512")
+    parser.add_argument("--variant", choices=["avatar-mini", "avatar-pro"], default="avatar-mini")
     parser.add_argument("--sp", choices=[1, 2, 4], type=int, default=1)
     parser.add_argument("--text-device", help="Default uses rank 0 GPU. For 32 GB cards use cpu.")
     parser.add_argument("--warm-runs", type=int, default=3)
@@ -43,20 +44,24 @@ def main():
     from vllm_omni.entrypoints.omni import Omni
     from vllm_omni.inputs.data import OmniDiffusionSamplingParams
     import torch
-    if torch.cuda.device_count() < args.sp:
-        parser.error("Insufficient visible GPUs for the requested Ulysses degree")
+    if args.variant == "avatar-pro" and (args.sp != 1 or args.text_device):
+        parser.error("Avatar Pro uses TP4 and its sharded text encoder; omit --sp and --text-device")
+    parallel = {"tensor_parallel_size": 4} if args.variant == "avatar-pro" else {"ulysses_degree": args.sp}
+    if torch.cuda.device_count() < max(parallel.values()):
+        parser.error("Insufficient visible GPUs for the requested parallel configuration")
     args.out.mkdir(parents=True, exist_ok=False)
-    config = {"model_variant": "avatar-mini"}
+    config = {"model_variant": args.variant}
     if args.text_device:
         config["text_encoder_device"] = args.text_device
     start = time.perf_counter()
     omni = Omni(model=str(args.model.resolve()), model_config=config, task_type="avatar",
-                ulysses_degree=args.sp, enforce_eager=True)
+                **parallel, enforce_eager=True)
     startup = time.perf_counter() - start
     try:
         report = {
-            "schema": "vidu-avatar-bench-v1", "variant": "avatar-mini", "seed": 42,
-            "area": args.area, "sp": args.sp, "text_device": args.text_device or "rank0",
+            "schema": "vidu-avatar-bench-v1", "variant": args.variant, "seed": 42,
+            "area": args.area, "sp": args.sp, "tp": parallel.get("tensor_parallel_size", 1),
+            "text_device": args.text_device or ("sharded" if args.variant == "avatar-pro" else "rank0"),
             "gpu": torch.cuda.get_device_name(0), "torch": str(torch.__version__),
             "startup_s": startup, "runs": [],
         }

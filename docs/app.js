@@ -16,7 +16,9 @@ const baseline = [
     context: "4 × RTX 5090 · TP4 · 768 × 1376",
   },
 ];
-let records = baseline.slice();
+const published = window.viduMeasurements || [];
+const presets = published.concat(baseline);
+let records = presets.slice();
 function selectRecord(index) {
   const r = records[index];
   const x = r.clip_s / r.wall_s;
@@ -36,7 +38,10 @@ function selectRecord(index) {
     el(id + "Label").textContent = value.toFixed(2) + " s";
     el(id + "Bar").style.width = (100 * value) / longest + "%";
   }
-  el("credit").hidden = index >= baseline.length;
+  const link = el("credit").querySelector("a");
+  el("credit").hidden = index >= presets.length;
+  link.href = r.report || "https://github.com/vllm-project/vllm-omni/pull/11808";
+  link.textContent = r.report ? "下载本次原始测速报告 ↗" : "查看 PR 作者的测试记录 ↗";
 }
 function options(selected) {
   el("record").replaceChildren(
@@ -72,14 +77,14 @@ el("report").onchange = async (e) => {
         label: "本机 · " + phase + " " + r.file,
         context: [
           data.gpu,
-          "SP" + data.sp,
+          data.variant === "avatar-pro" ? "Pro TP4" : "Mini SP" + data.sp,
           data.area + " 面积档",
           r.width + " × " + r.height,
         ].join(" · "),
       };
     });
-    records = baseline.concat(rows);
-    options(baseline.length + (rows.length > 1 ? 1 : 0));
+    records = presets.concat(rows);
+    options(presets.length + (rows.length > 1 ? 1 : 0));
     el("feedback").textContent =
       "已读取 " + rows.length + " 次请求，可在测试记录中切换。";
   } catch {
