@@ -24,6 +24,11 @@
       <video id="sample" poster="samples/b200-mini.jpg" controls playsinline preload="metadata" src="samples/b200-mini.mp4"></video>
       <p>AI 生成 · 单卡，512 面积档，241 帧，768 × 1376，48 kHz AAC。使用官方人像与驱动音频，seed 42。</p>
     </section>
+    <section class="card" aria-labelledby="compare-title">
+      <h2 id="compare-title">GPU 实测对比</h2>
+      <p>相同输入、241 帧、seed 42。表中数值为热请求中位数，1× 表示生成耗时等于播放时长。</p>
+      <div class="table-scroll"><table><thead><tr><th scope="col">GPU</th><th scope="col">模型 / 并行</th><th scope="col">面积档</th><th scope="col">耗时</th><th scope="col">倍率</th><th scope="col">原始数据</th></tr></thead><tbody id="profiles"></tbody></table></div>
+    </section>
     <section class="card" aria-labelledby="run-title">
       <div class="title">
         <h2 id="run-title">生成速度</h2>

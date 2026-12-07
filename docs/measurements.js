@@ -22,5 +22,153 @@ window.viduMeasurements = [
     "frames": 241,
     "context": "NVIDIA B200 · Mini SP1 · 面积档 512 · 768 × 1376",
     "report": "reports/b200-mini1-512.json"
+  },
+  {
+    "label": "B200 · Mini SP4 · 384 · 热请求 1",
+    "wall_s": 24.00411229799647,
+    "clip_s": 10.041667,
+    "frames": 241,
+    "context": "NVIDIA B200 · Mini SP4 · 面积档 384 · 576 × 1024",
+    "report": "reports/b200-mini4-384.json"
+  },
+  {
+    "label": "B200 · Mini SP4 · 384 · 热请求 2",
+    "wall_s": 23.791058756003622,
+    "clip_s": 10.041667,
+    "frames": 241,
+    "context": "NVIDIA B200 · Mini SP4 · 面积档 384 · 576 × 1024",
+    "report": "reports/b200-mini4-384.json"
+  },
+  {
+    "label": "B200 · Mini SP4 · 384 · 首次",
+    "wall_s": 37.36173365100694,
+    "clip_s": 10.041667,
+    "frames": 241,
+    "context": "NVIDIA B200 · Mini SP4 · 面积档 384 · 576 × 1024",
+    "report": "reports/b200-mini4-384.json"
+  },
+  {
+    "label": "B200 · Mini SP4 · 512 · 热请求 1",
+    "wall_s": 32.75752213999658,
+    "clip_s": 10.041667,
+    "frames": 241,
+    "context": "NVIDIA B200 · Mini SP4 · 面积档 512 · 768 × 1376",
+    "report": "reports/b200-mini4-512.json"
+  },
+  {
+    "label": "B200 · Mini SP4 · 512 · 热请求 2",
+    "wall_s": 32.930712415000016,
+    "clip_s": 10.041667,
+    "frames": 241,
+    "context": "NVIDIA B200 · Mini SP4 · 面积档 512 · 768 × 1376",
+    "report": "reports/b200-mini4-512.json"
+  },
+  {
+    "label": "B200 · Mini SP4 · 512 · 首次",
+    "wall_s": 58.95063426499837,
+    "clip_s": 10.041667,
+    "frames": 241,
+    "context": "NVIDIA B200 · Mini SP4 · 面积档 512 · 768 × 1376",
+    "report": "reports/b200-mini4-512.json"
+  },
+  {
+    "label": "H200 · Mini SP1 · 512 · 热请求 1",
+    "wall_s": 136.9474362549954,
+    "clip_s": 10.041667,
+    "frames": 241,
+    "context": "NVIDIA H200 · Mini SP1 · 面积档 512 · 768 × 1376",
+    "report": "reports/h200-mini1-512.json"
+  },
+  {
+    "label": "H200 · Mini SP1 · 512 · 热请求 2",
+    "wall_s": 141.61514760000864,
+    "clip_s": 10.041667,
+    "frames": 241,
+    "context": "NVIDIA H200 · Mini SP1 · 面积档 512 · 768 × 1376",
+    "report": "reports/h200-mini1-512.json"
+  },
+  {
+    "label": "H200 · Mini SP1 · 512 · 首次",
+    "wall_s": 125.28451994498027,
+    "clip_s": 10.041667,
+    "frames": 241,
+    "context": "NVIDIA H200 · Mini SP1 · 面积档 512 · 768 × 1376",
+    "report": "reports/h200-mini1-512.json"
+  },
+  {
+    "label": "RTX PRO 6000 · Mini SP1 · 512 · 热请求 1",
+    "wall_s": 84.62895508701331,
+    "clip_s": 10.041667,
+    "frames": 241,
+    "context": "NVIDIA RTX PRO 6000 Blackwell Server Edition · Mini SP1 · 面积档 512 · 768 × 1376",
+    "report": "reports/rtx-pro6000-mini1-512.json"
+  },
+  {
+    "label": "RTX PRO 6000 · Mini SP1 · 512 · 热请求 2",
+    "wall_s": 84.38712308200775,
+    "clip_s": 10.041667,
+    "frames": 241,
+    "context": "NVIDIA RTX PRO 6000 Blackwell Server Edition · Mini SP1 · 面积档 512 · 768 × 1376",
+    "report": "reports/rtx-pro6000-mini1-512.json"
+  },
+  {
+    "label": "RTX PRO 6000 · Mini SP1 · 512 · 首次",
+    "wall_s": 102.8808859869896,
+    "clip_s": 10.041667,
+    "frames": 241,
+    "context": "NVIDIA RTX PRO 6000 Blackwell Server Edition · Mini SP1 · 面积档 512 · 768 × 1376",
+    "report": "reports/rtx-pro6000-mini1-512.json"
+  }
+];
+window.viduProfiles = [
+  {
+    "gpu": "B200",
+    "mode": "Mini SP1",
+    "area": "512",
+    "resolution": "768 × 1376",
+    "repeats": 2,
+    "seconds": 52.630348296501325,
+    "speed": 0.19079713566068734,
+    "report": "reports/b200-mini1-512.json"
+  },
+  {
+    "gpu": "B200",
+    "mode": "Mini SP4",
+    "area": "384",
+    "resolution": "576 × 1024",
+    "repeats": 2,
+    "seconds": 23.897585527000047,
+    "speed": 0.42020423050172284,
+    "report": "reports/b200-mini4-384.json"
+  },
+  {
+    "gpu": "B200",
+    "mode": "Mini SP4",
+    "area": "512",
+    "resolution": "768 × 1376",
+    "repeats": 2,
+    "seconds": 32.8441172774983,
+    "speed": 0.3057392810777605,
+    "report": "reports/b200-mini4-512.json"
+  },
+  {
+    "gpu": "H200",
+    "mode": "Mini SP1",
+    "area": "512",
+    "resolution": "768 × 1376",
+    "repeats": 2,
+    "seconds": 139.28129192750202,
+    "speed": 0.0721165572760394,
+    "report": "reports/h200-mini1-512.json"
+  },
+  {
+    "gpu": "RTX PRO 6000",
+    "mode": "Mini SP1",
+    "area": "512",
+    "resolution": "768 × 1376",
+    "repeats": 2,
+    "seconds": 84.50803908451053,
+    "speed": 0.11882523445885232,
+    "report": "reports/rtx-pro6000-mini1-512.json"
   }
 ];

@@ -105,3 +105,14 @@ el("movie").onchange = (e) => {
 el("player").onerror = () => {
   el("videoStatus").textContent = "浏览器无法解码所选文件，请使用 H.264 MP4。";
 };
+
+for (const item of window.viduProfiles || []) {
+  const row = el("profiles").insertRow();
+  for (const value of [item.gpu, item.mode, item.area, item.seconds.toFixed(2) + " s", item.speed.toFixed(3) + "×"]) {
+    row.insertCell().textContent = value;
+  }
+  const link = document.createElement("a");
+  link.href = item.report;
+  link.textContent = item.repeats + " 次热请求";
+  row.insertCell().append(link);
+}

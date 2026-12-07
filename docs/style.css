@@ -225,3 +225,7 @@ select:focus-visible {
     font-size: 12px;
   }
 }
+
+.table-scroll { max-width: 100%; overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+td, th { text-align: left; padding: 9px 10px 9px 0; border-bottom: 1px solid var(--stroke); white-space: nowrap; font-variant-numeric: tabular-nums; }
