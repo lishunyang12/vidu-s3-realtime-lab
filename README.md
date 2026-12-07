@@ -119,6 +119,15 @@ python bench.py "${base[@]}" --sp 4 --resident --area 256 --encode-mode ultrafas
 | 256 | 384 × 672 | 9.66 秒 | 1.039× | [逐次耗时](docs/reports/b200-mini4-256-ultrafast-32cpu.json) |
 | 384 | 576 × 1024 | 12.67 秒 | 0.793× | [逐次耗时](docs/reports/b200-mini4-384-ultrafast-32cpu.json) |
 
+### 30 秒复测
+
+同一 384 × 672 配置，使用完整 30 秒官方音频，生成 721 帧、30.04 秒的带声视频。两次热请求分别耗时 26.38 和 26.12 秒，中位数 26.25 秒，**1.144×**。首次请求 40.70 秒。全部 721 帧与 48 kHz 音轨均已解码校验。[实测报告](docs/long-runs/b200-mini4-256-ultrafast-32cpu.json) · [30 秒原始成片](docs/samples/b200-preview256-30s.mp4)
+
+```bash
+python bench.py "${base[@]}" --sp 4 --resident --area 256 --frames 721 \
+  --encode-mode ultrafast --warm-runs 2 --out runs/preview-256-30s
+```
+
 ## 实时交互用官方 Studio
 
 需要边说边播时，PR 的完整 MP4 接口测不到首帧。官方 Studio 已提供 H.264 流式引擎与浏览器客户端。另开干净的终端，新建 Python 3.14 环境，使用上游配套 attention wheels、8 张 GPU、有模型权限的 HF 登录和 Director 需要的 DashScope key。Key 只在 GPU 服务端输入。[固定版本的 Studio 快速启动](https://github.com/shengshu-ai/Vidu-S3/tree/8bbc0e7fa769264212d85b4ab2eb1d3572b6bf85#stream-in-real-time-with-s3-studio)
