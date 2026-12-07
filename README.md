@@ -97,6 +97,18 @@ python bench.py "${base[@]}" --variant avatar-mini --sp 4 --area 384 --frames 24
   --resident --warm-runs 2 --out runs/b200-mini4-resident-384
 ```
 
+### 进一步缩短生成耗时
+
+在常驻补丁上叠加下面的输出补丁。`packed` 在 GPU 上执行与默认实现相同的像素转换，以 uint8 传回 CPU。`ultrafast` 还将 H.264 编码器设为 ultrafast，保留 CRF 18 和原有水印。该预设会改变成片码率与文件大小。以下两条命令分别测 576 × 1024 标准档和 384 × 672 实验预览档。
+
+```bash
+git -C .vendor/omni apply "$PWD/patches/preview-output.patch"
+python bench.py "${base[@]}" --sp 4 --resident --area 384 --encode-mode packed --warm-runs 2 --out runs/packed-384
+python bench.py "${base[@]}" --sp 4 --resident --area 256 --encode-mode ultrafast --warm-runs 3 --out runs/preview-256
+```
+
+同样的四张 B200，给运行时 8 个逻辑 CPU 后，384 面积档的 GPU 转帧为 14.93 秒（0.672×），再用 ultrafast 为 13.73 秒（0.733×）。同一 ultrafast 配置限制为 2 个逻辑 CPU，耗时增至 34.15 秒。256 面积档在 8 个逻辑 CPU 下为 11.49 秒（0.874×）。复现时记录容器可见的 CPU 集合，并给模型进程和视频编码保留足够的 CPU 配额。
+
 ## 实时交互用官方 Studio
 
 需要边说边播时，PR 的完整 MP4 接口测不到首帧。官方 Studio 已提供 H.264 流式引擎与浏览器客户端。另开干净的终端，新建 Python 3.14 环境，使用上游配套 attention wheels、8 张 GPU、有模型权限的 HF 登录和 Director 需要的 DashScope key。Key 只在 GPU 服务端输入。[固定版本的 Studio 快速启动](https://github.com/shengshu-ai/Vidu-S3/tree/8bbc0e7fa769264212d85b4ab2eb1d3572b6bf85#stream-in-real-time-with-s3-studio)

@@ -119,9 +119,13 @@ for (const item of window.viduProfiles || []) {
 
 el("sample-model").onchange = (event) => {
   const sample = el("sample");
-  const name = event.target.value === "pro" ? "pro" : "mini";
+  const option = event.target.selectedOptions[0];
+  const report = "reports/" + option.dataset.report + ".json";
+  const profile = window.viduProfiles.find((p) => p.report === report);
+  el("sample-format").textContent = profile.resolution;
+  el("sample-report").href = report;
   sample.pause();
-  sample.poster = "samples/b200-" + name + ".jpg";
-  sample.src = "samples/b200-" + name + ".mp4";
+  sample.poster = "samples/" + option.value + ".jpg";
+  sample.src = "samples/" + option.value + ".mp4";
   sample.load();
 };

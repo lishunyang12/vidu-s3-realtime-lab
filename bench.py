@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import os
 import shutil
 import statistics
 import subprocess
@@ -25,7 +26,10 @@ def main():
     parser.add_argument("--prompt", default="The presenter speaks to the camera.")
     parser.add_argument("--frames", type=int, default=241)
     parser.add_argument("--resident", action="store_true", help="Reuse stages across requests (requires the optional patch)")
-    parser.add_argument("--area", choices=["384", "512"], default="512")
+    parser.add_argument("--encode-mode", choices=["default", "packed", "ultrafast"], default="default",
+                        help="GPU packing or GPU packing plus ultrafast H.264 (requires preview-output.patch)")
+    parser.add_argument("--area", choices=["256", "320", "384", "512"], default="512",
+                        help="256 and 320 are experimental preview sizes and require preview-output.patch")
     parser.add_argument("--variant", choices=["avatar-mini", "avatar-pro"], default="avatar-mini")
     parser.add_argument("--sp", choices=[1, 2, 4], type=int, default=1)
     parser.add_argument("--text-device", help="Default uses rank 0 GPU. For 32 GB cards use cpu.")
@@ -54,6 +58,8 @@ def main():
     config = {"model_variant": args.variant}
     if args.resident:
         config["keep_stages_resident"] = True
+    if args.encode_mode != "default":
+        config["frame_output"] = args.encode_mode
     if args.text_device:
         config["text_encoder_device"] = args.text_device
     start = time.perf_counter()
@@ -64,6 +70,7 @@ def main():
         report = {
             "schema": "vidu-avatar-bench-v1", "variant": args.variant, "seed": 42,
             "area": args.area, "sp": args.sp, "tp": parallel.get("tensor_parallel_size", 1), "resident": args.resident,
+            "encode_mode": args.encode_mode, "logical_cpus": len(os.sched_getaffinity(0)),
             "text_device": args.text_device or ("sharded" if args.variant == "avatar-pro" else "rank0"),
             "gpu": torch.cuda.get_device_name(0), "torch": str(torch.__version__),
             "startup_s": startup, "runs": [],

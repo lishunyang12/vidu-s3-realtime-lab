@@ -21,11 +21,25 @@
     <p class="intro">在同一段音视频上比较生成耗时、播放时长和实时倍率。</p>
     <section class="card" aria-labelledby="clip-title">
       <div class="title">
-        <h2 id="clip-title">B200 实测样片</h2>
-        <label>选择模型 <select id="sample-model"><option value="mini">Avatar Mini · 单卡</option><option value="pro">Avatar Pro · 四卡 TP4</option></select></label>
+        <h2 id="clip-title">各卡型实测样片</h2>
+        <label>选择样片
+          <select id="sample-model">
+            <optgroup label="B200">
+              <option value="b200-mini" data-report="b200-mini1-512">B200 · Mini 单卡</option>
+              <option value="b200-pro" data-report="b200-pro4-512">B200 · Pro 四卡</option>
+            </optgroup>
+            <optgroup label="H200">
+              <option value="h200-mini" data-report="h200-mini1-512">H200 · Mini 单卡</option>
+            </optgroup>
+            <optgroup label="RTX PRO 6000">
+              <option value="rtx-pro6000-mini" data-report="rtx-pro6000-mini1-512">RTX PRO 6000 · Mini 单卡</option>
+              <option value="rtx-pro6000-pro" data-report="rtx-pro6000-pro4-512">RTX PRO 6000 · Pro 四卡</option>
+            </optgroup>
+          </select>
+        </label>
       </div>
       <video id="sample" poster="samples/b200-mini.jpg" controls playsinline preload="metadata" src="samples/b200-mini.mp4"></video>
-      <p>AI 生成 · 512 面积档，241 帧，768 × 1376，48 kHz AAC。使用官方人像与驱动音频，seed 42。</p>
+      <p>AI 生成 · <span id="sample-format">768 × 1376</span>，241 帧，48 kHz AAC。官方人像与驱动音频，seed 42。<a id="sample-report" href="reports/b200-mini1-512.json">测速报告</a></p>
     </section>
     <section class="card" aria-labelledby="compare-title">
       <h2 id="compare-title">GPU 实测对比</h2>

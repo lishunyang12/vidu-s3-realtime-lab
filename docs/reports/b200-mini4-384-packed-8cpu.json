@@ -1,0 +1,54 @@
+{
+  "schema": "vidu-avatar-bench-v1",
+  "variant": "avatar-mini",
+  "seed": 42,
+  "area": "384",
+  "sp": 4,
+  "tp": 1,
+  "resident": true,
+  "text_device": "rank0",
+  "gpu": "NVIDIA B200",
+  "torch": "2.14.0+cu130",
+  "startup_s": 20.615030310000293,
+  "runs": [
+    {
+      "file": "run-0.mp4",
+      "sha256": "4d9dbab6f66a8f81013d8cc25bba2650546ba91c2a7f33527f958eebf89f9ea7",
+      "phase": "first",
+      "wall_s": 31.95637180700578,
+      "clip_s": 10.041667,
+      "frames": 241,
+      "width": 576,
+      "height": 1024,
+      "realtime_x": 0.31423050966626226,
+      "generated_fps": 7.541531981648983
+    },
+    {
+      "file": "run-1.mp4",
+      "sha256": "dc0782006d944dacf99c7dc84200da49ba91810cc4afaf273159eee4ca75a23c",
+      "phase": "warm",
+      "wall_s": 14.829152038000757,
+      "clip_s": 10.041667,
+      "frames": 241,
+      "width": 576,
+      "height": 1024,
+      "realtime_x": 0.6771571951159119,
+      "generated_fps": 16.25177214330397
+    },
+    {
+      "file": "run-2.mp4",
+      "sha256": "8e963827a0c2d8681508e7029307d7adb8504359e9c9185cbe38ddb615c79dbf",
+      "phase": "warm",
+      "wall_s": 15.040218743000878,
+      "clip_s": 10.041667,
+      "frames": 241,
+      "width": 576,
+      "height": 1024,
+      "realtime_x": 0.667654318835821,
+      "generated_fps": 16.023703120152547
+    }
+  ],
+  "median_warm_x": 0.6724057569758665,
+  "encode_mode": "packed",
+  "logical_cpus": 8
+}
