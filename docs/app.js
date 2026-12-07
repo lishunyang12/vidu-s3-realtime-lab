@@ -50,7 +50,13 @@ function options(selected) {
   el("record").selectedIndex = selected;
   selectRecord(selected);
 }
-options(0);
+function selectedSampleReport() {
+  return "reports/" + el("sample-model").selectedOptions[0].dataset.report + ".json";
+}
+function sampleRecordIndex() {
+  return Math.max(0, records.findIndex((record) => record.report === selectedSampleReport()));
+}
+options(sampleRecordIndex());
 el("record").onchange = (e) => selectRecord(e.target.selectedIndex);
 el("report").onchange = async (e) => {
   const file = e.target.files[0];
@@ -120,7 +126,10 @@ for (const item of window.viduProfiles || []) {
 el("sample-model").onchange = (event) => {
   const sample = el("sample");
   const option = event.target.selectedOptions[0];
-  const report = "reports/" + option.dataset.report + ".json";
+  const report = selectedSampleReport();
+  const index = sampleRecordIndex();
+  el("record").selectedIndex = index;
+  selectRecord(index);
   const profile = window.viduProfiles.find((p) => p.report === report);
   el("sample-format").textContent = profile.resolution;
   el("sample-report").href = report;
