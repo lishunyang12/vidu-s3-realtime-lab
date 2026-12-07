@@ -39,6 +39,10 @@ footer,
   justify-content: space-between;
   gap: 16px;
 }
+.title > label {
+  min-width: 0;
+  max-width: 100%;
+}
 .bar {
   height: 72px;
 }

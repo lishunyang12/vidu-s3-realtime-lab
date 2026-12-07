@@ -25,6 +25,7 @@
         <label>选择样片
           <select id="sample-model">
             <optgroup label="B200">
+              <option value="b200-preview256" data-report="b200-mini4-256-ultrafast-32cpu">B200 · Mini 四卡实时预览档</option>
               <option value="b200-mini" data-report="b200-mini1-512">B200 · Mini 单卡</option>
               <option value="b200-pro" data-report="b200-pro4-512">B200 · Pro 四卡</option>
             </optgroup>
@@ -38,8 +39,8 @@
           </select>
         </label>
       </div>
-      <video id="sample" poster="samples/b200-mini.jpg" controls playsinline preload="metadata" src="samples/b200-mini.mp4"></video>
-      <p>AI 生成 · <span id="sample-format">768 × 1376</span>，241 帧，48 kHz AAC。官方人像与驱动音频，seed 42。<a id="sample-report" href="reports/b200-mini1-512.json">测速报告</a></p>
+      <video id="sample" poster="samples/b200-preview256.jpg" controls playsinline preload="metadata" src="samples/b200-preview256.mp4"></video>
+      <p>AI 生成 · <span id="sample-format">384 × 672</span>，241 帧，48 kHz AAC。官方人像与驱动音频，seed 42。<a id="sample-report" href="reports/b200-mini4-256-ultrafast-32cpu.json">测速报告</a></p>
     </section>
     <section class="card" aria-labelledby="compare-title">
       <h2 id="compare-title">GPU 实测对比</h2>
