@@ -72,6 +72,30 @@ window.viduMeasurements = [
     "report": "reports/b200-mini4-512.json"
   },
   {
+    "label": "B200 · Pro TP4 · 512 · 热请求 1",
+    "wall_s": 84.82362686499982,
+    "clip_s": 10.041667,
+    "frames": 241,
+    "context": "NVIDIA B200 · Pro TP4 · 面积档 512 · 768 × 1376",
+    "report": "reports/b200-pro4-512.json"
+  },
+  {
+    "label": "B200 · Pro TP4 · 512 · 热请求 2",
+    "wall_s": 84.71528382300312,
+    "clip_s": 10.041667,
+    "frames": 241,
+    "context": "NVIDIA B200 · Pro TP4 · 面积档 512 · 768 × 1376",
+    "report": "reports/b200-pro4-512.json"
+  },
+  {
+    "label": "B200 · Pro TP4 · 512 · 首次",
+    "wall_s": 93.01337029600109,
+    "clip_s": 10.041667,
+    "frames": 241,
+    "context": "NVIDIA B200 · Pro TP4 · 面积档 512 · 768 × 1376",
+    "report": "reports/b200-pro4-512.json"
+  },
+  {
     "label": "H200 · Mini SP1 · 512 · 热请求 1",
     "wall_s": 136.9474362549954,
     "clip_s": 10.041667,
@@ -150,6 +174,16 @@ window.viduProfiles = [
     "seconds": 32.8441172774983,
     "speed": 0.3057392810777605,
     "report": "reports/b200-mini4-512.json"
+  },
+  {
+    "gpu": "B200",
+    "mode": "Pro TP4",
+    "area": "512",
+    "resolution": "768 × 1376",
+    "repeats": 2,
+    "seconds": 84.76945534400147,
+    "speed": 0.11845860115599971,
+    "report": "reports/b200-pro4-512.json"
   },
   {
     "gpu": "H200",

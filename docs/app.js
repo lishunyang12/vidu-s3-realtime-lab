@@ -116,3 +116,12 @@ for (const item of window.viduProfiles || []) {
   link.textContent = item.repeats + " 次热请求";
   row.insertCell().append(link);
 }
+
+el("sample-model").onchange = (event) => {
+  const sample = el("sample");
+  const name = event.target.value === "pro" ? "pro" : "mini";
+  sample.pause();
+  sample.poster = "samples/b200-" + name + ".jpg";
+  sample.src = "samples/b200-" + name + ".mp4";
+  sample.load();
+};

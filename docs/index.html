@@ -20,9 +20,12 @@
     <h1>生成 10 秒视频，<br />需要多久？</h1>
     <p class="intro">在同一段音视频上比较生成耗时、播放时长和实时倍率。</p>
     <section class="card" aria-labelledby="clip-title">
-      <h2 id="clip-title">B200 · Avatar Mini 实测样片</h2>
+      <div class="title">
+        <h2 id="clip-title">B200 实测样片</h2>
+        <label>选择模型 <select id="sample-model"><option value="mini">Avatar Mini · 单卡</option><option value="pro">Avatar Pro · 四卡 TP4</option></select></label>
+      </div>
       <video id="sample" poster="samples/b200-mini.jpg" controls playsinline preload="metadata" src="samples/b200-mini.mp4"></video>
-      <p>AI 生成 · 单卡，512 面积档，241 帧，768 × 1376，48 kHz AAC。使用官方人像与驱动音频，seed 42。</p>
+      <p>AI 生成 · 512 面积档，241 帧，768 × 1376，48 kHz AAC。使用官方人像与驱动音频，seed 42。</p>
     </section>
     <section class="card" aria-labelledby="compare-title">
       <h2 id="compare-title">GPU 实测对比</h2>
