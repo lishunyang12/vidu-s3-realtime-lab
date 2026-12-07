@@ -128,6 +128,26 @@ python bench.py "${base[@]}" --sp 4 --resident --area 256 --frames 721 \
   --encode-mode ultrafast --warm-runs 2 --out runs/preview-256-30s
 ```
 
+### 用实测的 CUDA 容器运行
+
+本项目的 GPU 结果使用 `vllm/vllm-omni:v0.34.0`，PyTorch 为 `2.14.0+cu130`。在四张已分配 GPU 的节点上，准备好上述固定 checkout、三个补丁、模型目录和 `inputs/` 后，可以直接使用镜像里的 vLLM、PyAV 和 FFmpeg。容器需要看见 32 个逻辑 CPU 才与上表的 32 核实验条件一致。
+
+```bash
+mkdir -p "$VIDU_WORK/cache" "$VIDU_WORK/runs"
+docker run --rm --gpus all --shm-size=32g --user "$(id -u):$(id -g)" \
+  -v "$PWD:/recipe:ro" -v "$VIDU_WORK/model:/model:ro" \
+  -v "$VIDU_WORK/cache:/cache" -v "$VIDU_WORK/runs:/runs" \
+  -e HOME=/cache -e HF_HOME=/cache/huggingface -e HF_HUB_OFFLINE=1 \
+  -e OMP_NUM_THREADS=4 -e PYTHONPATH=/recipe/.vendor/omni -w /recipe/.vendor/omni \
+  --entrypoint python3 \
+  vllm/vllm-omni@sha256:9ebe23bf849e2cc2c0d474db6fbb964ca81ba0cee912b8c21b4bd38b5d1c0791 \
+  /recipe/bench.py --model /model --image /recipe/inputs/portrait.png --audio /recipe/inputs/speech.wav \
+  --variant avatar-mini --sp 4 --area 256 --resident --encode-mode ultrafast \
+  --frames 241 --warm-runs 3 --out /runs/b200-mini-preview
+```
+
+复现基线 Pro 时，将最后两行推理选项改为 `--variant avatar-pro --area 512 --frames 241 --warm-runs 2 --out /runs/pro-512`，并事先按下文下载 Pro 主干。每次使用新的输出目录。
+
 ## 实时交互用官方 Studio
 
 需要边说边播时，PR 的完整 MP4 接口测不到首帧。官方 Studio 已提供 H.264 流式引擎与浏览器客户端。另开干净的终端，新建 Python 3.14 环境，使用上游配套 attention wheels、8 张 GPU、有模型权限的 HF 登录和 Director 需要的 DashScope key。Key 只在 GPU 服务端输入。[固定版本的 Studio 快速启动](https://github.com/shengshu-ai/Vidu-S3/tree/8bbc0e7fa769264212d85b4ab2eb1d3572b6bf85#stream-in-real-time-with-s3-studio)
