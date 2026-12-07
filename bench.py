@@ -28,8 +28,8 @@ def main():
     parser.add_argument("--resident", action="store_true", help="Reuse stages across requests (requires the optional patch)")
     parser.add_argument("--encode-mode", choices=["default", "packed", "ultrafast"], default="default",
                         help="GPU packing or GPU packing plus ultrafast H.264 (requires preview-output.patch)")
-    parser.add_argument("--area", choices=["256", "320", "384", "512"], default="512",
-                        help="256 and 320 are experimental preview sizes and require preview-output.patch")
+    parser.add_argument("--area", choices=["192", "256", "320", "384", "512"], default="512",
+                        help="192, 256, and 320 are experimental preview sizes and require preview-output.patch")
     parser.add_argument("--variant", choices=["avatar-mini", "avatar-pro"], default="avatar-mini")
     parser.add_argument("--sp", choices=[1, 2, 4], type=int, default=1)
     parser.add_argument("--text-device", help="Default uses rank 0 GPU. For 32 GB cards use cpu.")

@@ -24,6 +24,38 @@ window.viduMeasurements = [
     "report": "reports/b200-mini1-512.json"
   },
   {
+    "label": "B200 · Mini SP4 常驻 · 快速编码 · 32 逻辑核 · 192 · 热请求 1",
+    "wall_s": 8.800534490997961,
+    "clip_s": 10.041667,
+    "frames": 241,
+    "context": "NVIDIA B200 · Mini SP4 常驻 · 快速编码 · 32 逻辑核 · 面积档 192 · 288 × 512",
+    "report": "reports/b200-mini4-192-ultrafast-32cpu.json"
+  },
+  {
+    "label": "B200 · Mini SP4 常驻 · 快速编码 · 32 逻辑核 · 192 · 热请求 2",
+    "wall_s": 8.941736445995048,
+    "clip_s": 10.041667,
+    "frames": 241,
+    "context": "NVIDIA B200 · Mini SP4 常驻 · 快速编码 · 32 逻辑核 · 面积档 192 · 288 × 512",
+    "report": "reports/b200-mini4-192-ultrafast-32cpu.json"
+  },
+  {
+    "label": "B200 · Mini SP4 常驻 · 快速编码 · 32 逻辑核 · 192 · 热请求 3",
+    "wall_s": 8.89880718600034,
+    "clip_s": 10.041667,
+    "frames": 241,
+    "context": "NVIDIA B200 · Mini SP4 常驻 · 快速编码 · 32 逻辑核 · 面积档 192 · 288 × 512",
+    "report": "reports/b200-mini4-192-ultrafast-32cpu.json"
+  },
+  {
+    "label": "B200 · Mini SP4 常驻 · 快速编码 · 32 逻辑核 · 192 · 首次",
+    "wall_s": 25.433494160999544,
+    "clip_s": 10.041667,
+    "frames": 241,
+    "context": "NVIDIA B200 · Mini SP4 常驻 · 快速编码 · 32 逻辑核 · 面积档 192 · 288 × 512",
+    "report": "reports/b200-mini4-192-ultrafast-32cpu.json"
+  },
+  {
     "label": "B200 · Mini SP4 常驻 · 快速编码 · 32 逻辑核 · 256 · 热请求 1",
     "wall_s": 9.607120843000303,
     "clip_s": 10.041667,
@@ -166,6 +198,30 @@ window.viduMeasurements = [
     "frames": 241,
     "context": "NVIDIA B200 · Mini SP4 常驻 · 快速编码 · 2 逻辑核 · 面积档 384 · 576 × 1024",
     "report": "reports/b200-mini4-384-ultrafast-2cpu.json"
+  },
+  {
+    "label": "B200 · Mini SP4 常驻 · 快速编码 · 32 逻辑核 · 384 · 热请求 1",
+    "wall_s": 12.528153702005511,
+    "clip_s": 10.041667,
+    "frames": 241,
+    "context": "NVIDIA B200 · Mini SP4 常驻 · 快速编码 · 32 逻辑核 · 面积档 384 · 576 × 1024",
+    "report": "reports/b200-mini4-384-ultrafast-32cpu.json"
+  },
+  {
+    "label": "B200 · Mini SP4 常驻 · 快速编码 · 32 逻辑核 · 384 · 热请求 2",
+    "wall_s": 12.814167886004725,
+    "clip_s": 10.041667,
+    "frames": 241,
+    "context": "NVIDIA B200 · Mini SP4 常驻 · 快速编码 · 32 逻辑核 · 面积档 384 · 576 × 1024",
+    "report": "reports/b200-mini4-384-ultrafast-32cpu.json"
+  },
+  {
+    "label": "B200 · Mini SP4 常驻 · 快速编码 · 32 逻辑核 · 384 · 首次",
+    "wall_s": 24.743319253000664,
+    "clip_s": 10.041667,
+    "frames": 241,
+    "context": "NVIDIA B200 · Mini SP4 常驻 · 快速编码 · 32 逻辑核 · 面积档 384 · 576 × 1024",
+    "report": "reports/b200-mini4-384-ultrafast-32cpu.json"
   },
   {
     "label": "B200 · Mini SP4 常驻 · 快速编码 · 8 逻辑核 · 384 · 热请求 1",
@@ -398,6 +454,16 @@ window.viduProfiles = [
   {
     "gpu": "B200",
     "mode": "Mini SP4 常驻 · 快速编码 · 32 逻辑核",
+    "area": "192",
+    "resolution": "288 × 512",
+    "repeats": 3,
+    "seconds": 8.89880718600034,
+    "speed": 1.1284284275534833,
+    "report": "reports/b200-mini4-192-ultrafast-32cpu.json"
+  },
+  {
+    "gpu": "B200",
+    "mode": "Mini SP4 常驻 · 快速编码 · 32 逻辑核",
     "area": "256",
     "resolution": "384 × 672",
     "repeats": 3,
@@ -444,6 +510,16 @@ window.viduProfiles = [
     "seconds": 34.15347954900062,
     "speed": 0.2940170879784416,
     "report": "reports/b200-mini4-384-ultrafast-2cpu.json"
+  },
+  {
+    "gpu": "B200",
+    "mode": "Mini SP4 常驻 · 快速编码 · 32 逻辑核",
+    "area": "384",
+    "resolution": "576 × 1024",
+    "repeats": 2,
+    "seconds": 12.671160794005118,
+    "speed": 0.7925829667930736,
+    "report": "reports/b200-mini4-384-ultrafast-32cpu.json"
   },
   {
     "gpu": "B200",
