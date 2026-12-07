@@ -2,8 +2,7 @@ diff --git a/vllm_omni/diffusion/models/vidu_s3/weights.py b/vllm_omni/diffusion
 index 5bdb02f..5c91463 100644
 --- a/vllm_omni/diffusion/models/vidu_s3/weights.py
 +++ b/vllm_omni/diffusion/models/vidu_s3/weights.py
-@@ -114,8 +114,8 @@ def validate_export(directory: Path, task: str, kind: str) -> None:
-         manifest.get("task") != task
+@@ -115,6 +115,6 @@ def validate_export(directory: Path, task: str, kind: str) -> None:
          or manifest.get("kind") != kind
          or config.get("task") != task
 -        or config.get("precision") != precision
@@ -12,4 +11,3 @@ index 5bdb02f..5c91463 100644
 +        or manifest.get("precision", manifest.get("gemm_backend")) != precision
      ):
          raise ValueError(f"{directory}: expected {task} {kind} {precision} weights")
- 
