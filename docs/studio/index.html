@@ -7,6 +7,7 @@
   <meta name="referrer" content="no-referrer">
   <title>Avatar Studio · Vidu S3</title>
   <link rel="stylesheet" href="./studio.css">
+  <script defer src="./cloud.js"></script>
   <script defer src="./studio.js"></script>
 </head>
 <body>
@@ -34,7 +35,7 @@
         <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
       </div>
       <div class="monitor-controls"><div><span class="status-dot"></span><span id="stage-note">等待生成</span></div>
-        <div class="action-links"><a href="./voice/">声音驱动预演 ↗</a><button class="plain" type="button" id="sample">播放已录样片 ▷</button><button id="show-portrait" hidden class="plain" type="button">查看人像</button><a id="download" hidden download="vidu-avatar.mp4">下载 MP4 ↓</a><button id="fullscreen" type="button" class="square" aria-label="全屏查看预览" title="全屏">⛶</button></div>
+        <div class="action-links"><a href="./voice/">声音驱动预演 ↗</a><button class="plain" type="button" id="sample" data-src="../samples/b200-mini.mp4" data-label="已录样片 · B200 / Avatar Mini">播放已录样片 ▷</button><button id="show-portrait" hidden class="plain" type="button">查看人像</button><a id="download" hidden download="vidu-avatar.mp4">下载 MP4 ↓</a><button id="fullscreen" type="button" class="square" aria-label="全屏查看预览" title="全屏">⛶</button></div>
       </div>
       <section class="progress-panel"><div class="section-header"><h2>生成进度</h2><span id="progress-label">就绪</span></div>
         <progress max="100" value="0" id="progress" aria-label="任务进度"></progress>
@@ -45,21 +46,30 @@
     <section class="console" aria-labelledby="controls-heading">
       <div class="section-header"><h2 id="controls-heading">生成设置</h2></div>
       <form id="job-form">
-        <fieldset><legend>输入素材</legend>
+        <div class="provider"><label for="provider">生成服务</label><select id="provider"><option value="cloud" selected>公开示例 · 社区云端 Mini</option><option value="private">自有 GPU · 实时流</option></select></div>
+        <section id="community-demo" aria-label="云端公开示例">
+          <h2>试跑 Avatar Mini</h2><p>使用图中的公开人像和示例语音，生成一段 1.5 秒的说话视频。无需登录，任务完成后可播放和下载。</p>
+          <label for="demo-audio">试听示例语音</label><audio id="demo-audio" controls preload="none" src="./sample-voice.mp3"></audio>
+          <p>此示例使用固定提示词和种子 42，由 Hugging Face 社区 hugging-apps 的 ZeroGPU 处理。</p>
+          <a class="community-link" href="https://huggingface.co/spaces/hugging-apps/vidu-s3-avatar" target="_blank" rel="noopener noreferrer">在社区工作台使用自己的素材 ↗</a>
+        </section>
+        <fieldset id="private-input"><legend>输入素材</legend>
           <div class="input-row"><span>参考人像</span><label class="file-button" for="image-file">选择图片</label></div>
           <input class="visually-hidden" id="image-file" type="file" accept="image/png,image/jpeg,image/webp">
           <p class="filename" id="image-name">默认人像</p>
-          <div class="input-row"><span>驱动音频</span><div class="button-group"><label class="file-button" for="audio-file">上传音频</label><button class="file-button" id="record" type="button">录音</button></div></div>
-          <input class="visually-hidden" id="audio-file" type="file" accept="audio/*"><p class="filename" id="audio-name">尚未选择音频</p>
+          <div class="input-row"><span>驱动音频</span><div class="button-group"><button class="file-button" id="use-sample-audio" type="button">示例语音</button><label class="file-button" for="audio-file">上传音频</label><button class="file-button" id="record" type="button">录音</button></div></div>
+          <input class="visually-hidden" id="audio-file" type="file" accept="audio/*"><p class="filename" id="audio-name" role="status">尚未选择音频</p>
           <audio id="audio-preview" controls hidden aria-label="试听驱动音频"></audio>
+
         </fieldset>
-        <fieldset><legend>模型与提示词</legend>
+        <fieldset id="private-model"><legend>模型与提示词</legend>
           <label for="variant">模型<select id="variant" disabled><option>等待服务提供模型</option></select></label>
           <label for="prompt">提示词</label>
           <textarea id="prompt" rows="3" placeholder="留空使用官方提示词，或描述表情、动作和镜头。"></textarea>
           <small id="prompt-help">支持文本和包含 time_range、prompt 的 JSON 数组。</small>
         </fieldset>
-        <details class="advanced" open><summary>画面参数</summary><div class="params"><label for="resolution">分辨率<select id="resolution" disabled><option>—</option></select></label><label for="frames">帧数<input type="number" id="frames" value="241" min="25" max="1441" step="12" required></label><label for="seed">随机种子<input type="number" id="seed" value="42" min="0" max="2147483647" step="1" required></label></div></details>
+        <details class="advanced" id="private-settings" open><summary>画面参数</summary><div class="params"><label for="resolution">分辨率<select id="resolution" disabled><option>—</option></select></label><label for="frames">帧数<input type="number" id="frames" aria-describedby="frames-help" value="25" min="25" max="1441" step="12" required></label><label for="seed">随机种子<input type="number" id="seed" value="42" min="0" max="2147483647" step="1" required></label></div><small id="frames-help">选择音频后自动匹配帧数，可手动缩短。</small></details>
+
         <button class="generate" id="generate" type="submit"><span>连接推理服务</span><span aria-hidden="true">↗</span></button>
       </form>
     </section>

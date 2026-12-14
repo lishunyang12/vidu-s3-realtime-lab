@@ -6,11 +6,16 @@ let connectionAttempt = null;
 let activeJob = null;
 let player = null;
 let audioFile = null;
+let audioDuration = null;
+let audioVersion = 0;
+let audioPending = false;
+let framesEdited = false;
 let mic = null;
 let micGeneration = 0;
 let audioUrl = '';
 let imageUrl = '';
 let recordedUrl = '';
+const isPublicDemo = () => $('provider').value === 'cloud';
 
 function networkPanel(open) {
   $('network').hidden = !open;
@@ -19,9 +24,12 @@ function networkPanel(open) {
 }
 
 function render() {
-  $('connection').textContent = backend ? '已连接' : '未连接';
+  $('connection').textContent = isPublicDemo() ? '自有 GPU' : backend ? '已连接' : '未连接';
   $('light').className = 'light' + (activeJob ? ' busy' : backend ? ' on' : '');
-  $('generate').firstElementChild.textContent = activeJob ? '停止接收' : backend ? '生成数字人视频' : '连接推理服务';
+  $('generate').firstElementChild.textContent = activeJob ? '停止接收' : isPublicDemo() ? '生成公开示例' : backend ? '生成数字人视频' : '连接推理服务';
+  $('provider').disabled = !!activeJob;
+  $('network-toggle').disabled = !!activeJob;
+  $('generate').formNoValidate = isPublicDemo() || !!activeJob;
   $('variant').disabled = !backend || !!activeJob;
   $('resolution').disabled = !backend || !!activeJob;
   $('sample').disabled = !!activeJob;
@@ -63,10 +71,30 @@ function chosenVariant() {
 function setVariant() {
   const v = chosenVariant();
   options($('resolution'), (v?.areas || []).map(a => [String(a), String(a)]));
-  $('frames').max = String(v?.max_frames || 1441);
+  updateFrames();
 }
 
-$('network-toggle').onclick = () => networkPanel($('network').hidden);
+function setProvider() {
+  const demo = isPublicDemo();
+  $('community-demo').hidden = !demo;
+  for (const id of ['private-input','private-model','private-settings']) $(id).hidden = demo;
+  if (demo) stopMic(true);
+  networkPanel(false);
+  clearPlayback();
+  $('portrait').src = !demo && imageUrl ? imageUrl : './default-portrait.jpg';
+  $('backdrop').style.backgroundImage = !demo && imageUrl ? 'url("' + imageUrl + '")' : '';
+  $('stage-note').textContent = demo ? '公开示例 · 就绪' : '等待生成';
+  $('job-status').textContent = demo ? '使用公开素材即可试跑。社区 Space 将在生成完成后返回 MP4。' : backend ? '自有 GPU 服务已连接。' : '连接自有推理服务后即可开始实时生成。';
+  $('progress').value = 0;
+  $('progress-label').textContent = '就绪';
+  $('event-list').replaceChildren();
+  render();
+}
+$('provider').onchange = setProvider;
+$('network-toggle').onclick = () => {
+  if (isPublicDemo()) { $('provider').value = 'private'; setProvider(); }
+  networkPanel($('network').hidden);
+};
 for (const id of ['endpoint', 'token']) $(id).oninput = () => {
   connectionAttempt?.abort();
   backend = null;
@@ -129,8 +157,8 @@ $('show-portrait').onclick = () => $('output').hidden ? showVideo(videoLabel) : 
 $('sample').onclick = () => {
   if (activeJob) return;
   clearPlayback();
-  $('output').src = '../samples/b200-mini.mp4';
-  videoLabel = '已录样片 · B200 / Avatar Mini';
+  $('output').src = $('sample').dataset.src;
+  videoLabel = $('sample').dataset.label;
   showVideo(videoLabel);
   $('stage-note').textContent = '已录样片';
   $('output').play().catch(() => {});
@@ -154,15 +182,86 @@ $('image-file').onchange = () => {
   if (!activeJob) showPortrait();
 };
 
-function setAudio(file) {
+function updateFrames() {
+  const frames = $('frames');
+  const cap = Number(chosenVariant()?.max_frames) || 1441;
+  frames.setCustomValidity('');
+  if (audioDuration === null) {
+    frames.max = String(cap);
+    $('frames-help').textContent = audioPending ? '正在读取音频时长…' : audioFile ? '请按音频时长设置帧数，25 帧至少需要 1 秒。' : '选择音频后自动匹配帧数，可手动缩短。';
+    return;
+  }
+  const limit = 1 + 12 * Math.min(Math.floor(audioDuration * 2), Math.floor((cap - 1) / 12));
+  if (limit < 25) {
+    frames.max = String(cap);
+    frames.value = '25';
+    const message = '音频不足 1 秒，请重新录制或选择较长音频。';
+    $('frames-help').textContent = message;
+    frames.setCustomValidity(message);
+    return;
+  }
+  frames.max = String(limit);
+  if (!framesEdited || Number(frames.value) > limit) frames.value = String(limit);
+  $('frames-help').textContent = '音频 ' + audioDuration.toFixed(2) + ' 秒，可生成 25 至 ' + limit + ' 帧，每次增加 12 帧。';
+}
+$('frames').addEventListener('input', () => { framesEdited = true; });
+
+async function setAudio(file) {
+  const version = ++audioVersion;
   audioFile = file;
+  audioDuration = null;
+  audioPending = !!file;
+  framesEdited = false;
   revoke(audioUrl);
   audioUrl = file ? URL.createObjectURL(file) : '';
+  const audio = $('audio-preview');
   $('audio-name').textContent = file?.name || '尚未选择音频';
-  $('audio-preview').hidden = !file;
-  if (audioUrl) $('audio-preview').src = audioUrl;
-  else $('audio-preview').removeAttribute('src');
+  audio.hidden = !file;
+  audio.onloadedmetadata = null;
+  if (audioUrl) audio.src = audioUrl;
+  else audio.removeAttribute('src');
+  updateFrames();
+  if (!file) return;
+  try {
+    // Recorder WebM commonly omits duration. Decode its actual samples at the
+    // server's sample rate, which also avoids MP3 container padding estimates.
+    const Context = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    const context = new Context(1, 1, 48000);
+    const decoded = await context.decodeAudioData(await file.arrayBuffer());
+    if (version === audioVersion) audioDuration = decoded.length / decoded.sampleRate;
+  } catch {
+    const useMetadata = () => {
+      if (version !== audioVersion || !Number.isFinite(audio.duration)) return;
+      audioDuration = audio.duration;
+      updateFrames();
+    };
+    if (version === audioVersion) {
+      audio.onloadedmetadata = useMetadata;
+      useMetadata();
+    }
+  } finally {
+    if (version === audioVersion) {
+      audioPending = false;
+      updateFrames();
+    }
+  }
 }
+
+$('use-sample-audio').onclick = async () => {
+  stopMic(true);
+  const selection = ++audioVersion;
+  const button = $('use-sample-audio');
+  button.disabled = true;
+  try {
+    const response = await requireOk(await fetch('./sample-voice.mp3'));
+    const blob = await response.blob();
+    if (selection !== audioVersion) return;
+    $('audio-file').value = '';
+    await setAudio(new File([blob], '示例语音.mp3', {type:'audio/mpeg'}));
+  } catch (error) {
+    if (selection === audioVersion) $('job-status').textContent = '读取示例语音失败。' + error.message;
+  } finally { button.disabled = false; }
+};
 
 function stopMic(discard = false) {
   if (discard) micGeneration++;
@@ -178,6 +277,8 @@ $('audio-file').onchange = () => { stopMic(true); setAudio($('audio-file').files
 $('record').onclick = async () => {
   if (mic) { stopMic(); return; }
   const generation = ++micGeneration;
+  ++audioVersion;
+  audioPending = false;
   let stream;
   try {
     if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) throw Error('当前浏览器不支持录音，请上传音频。');
@@ -310,7 +411,8 @@ async function readEvents(response, handle) {
   function line(s) {
     if (s.endsWith('\r')) s = s.slice(0,-1);
     if (!s) {
-      if (data.length) handle(event || 'message', JSON.parse(data.join('\n')));
+      const payload = data.join('\n');
+      if (payload.trim()) handle(event || 'message', JSON.parse(payload));
       event = ''; data = []; return;
     }
     const [key, ...rest] = s.split(':');
@@ -329,12 +431,51 @@ async function readEvents(response, handle) {
   } finally { reader.releaseLock(); }
 }
 
+async function generatePublicDemo() {
+  const job = new AbortController();
+  activeJob = job;
+  clearPlayback();
+  $('event-list').replaceChildren();
+  $('progress').removeAttribute('value');
+  render();
+  try {
+    // The adapter owns its fixed public references and never receives form values.
+    const blob = await ViduCloudDemo.generate({signal:job.signal, readEvents, status(label,message) {
+      $('progress-label').textContent = label;
+      $('job-status').textContent = message;
+      $('stage-note').textContent = '云端公开示例 · ' + label;
+      log(message);
+    }});
+    recordedUrl = URL.createObjectURL(blob);
+    $('output').src = recordedUrl;
+    videoLabel = '云端生成 · Avatar Mini';
+    showVideo(videoLabel);
+    $('download').href = recordedUrl;
+    $('download').hidden = false;
+    $('progress').value = 100;
+    $('progress-label').textContent = '已完成';
+    $('stage-note').textContent = '云端示例生成完成';
+    $('job-status').textContent = '社区 Space 已返回完整视频，可播放或下载。';
+    log('完成 · ' + blob.size.toLocaleString() + ' 字节');
+  } catch (error) {
+    job.abort();
+    const message = error.name === 'AbortError' ? '已停止接收。已提交的示例任务可能继续运行。' : error.message + ' 可打开社区工作台查看队列及配额。';
+    $('job-status').textContent = message;
+    $('progress').value = 0;
+    $('progress-label').textContent = '已中断';
+    $('stage-note').textContent = '云端任务已中断';
+    log(message);
+  } finally { activeJob = null; render(); }
+}
+
 $('job-form').onsubmit = async event => {
   event.preventDefault();
   if (activeJob) { activeJob.abort(); return; }
+  if (isPublicDemo()) { await generatePublicDemo(); return; }
   if (!backend) { networkPanel(true); return; }
   if (mic) { $('job-status').textContent = '请先停止录音。'; return; }
-  if (!audioFile) { $('job-status').textContent = '请上传或录制驱动音频。'; $('audio-file').focus(); return; }
+  if (audioPending) { $('job-status').textContent = '正在读取音频时长，请稍候。'; return; }
+  if (!audioFile) { $('job-status').textContent = '请选择示例语音、上传或录制驱动音频。'; $('audio-file').focus(); return; }
   const prompt = $('prompt').value.trim();
   if (/^[\[{]/.test(prompt)) {
     try { JSON.parse(prompt); } catch { $('job-status').textContent = '时间轴 JSON 格式有误。'; $('prompt').focus(); return; }
@@ -408,4 +549,4 @@ window.addEventListener('pagehide', () => {
   player?.dispose();
   revoke(imageUrl); revoke(audioUrl); revoke(recordedUrl);
 });
-render();
+setProvider();
