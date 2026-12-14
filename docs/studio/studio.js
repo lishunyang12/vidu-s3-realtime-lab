@@ -33,6 +33,7 @@ function render() {
   $('variant').disabled = !backend || !!activeJob;
   $('resolution').disabled = !backend || !!activeJob;
   $('sample').disabled = !!activeJob;
+  $('replay-model').disabled = !!activeJob;
   $('connect').disabled = !!activeJob || !!connectionAttempt;
 }
 
@@ -154,15 +155,18 @@ function showVideo(label) {
 
 let videoLabel = '';
 $('show-portrait').onclick = () => $('output').hidden ? showVideo(videoLabel) : showPortrait();
-$('sample').onclick = () => {
+function playReplay() {
   if (activeJob) return;
   clearPlayback();
-  $('output').src = $('sample').dataset.src;
-  videoLabel = $('sample').dataset.label;
+  const selected = $('replay-model').selectedOptions[0];
+  $('output').src = selected.value;
+  videoLabel = selected.dataset.label;
   showVideo(videoLabel);
   $('stage-note').textContent = '已录样片';
   $('output').play().catch(() => {});
-};
+}
+$('sample').onclick = playReplay;
+$('replay-model').onchange = playReplay;
 $('fullscreen').onclick = async () => {
   try {
     if (document.fullscreenElement) await document.exitFullscreen();

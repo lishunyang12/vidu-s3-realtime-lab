@@ -18,3 +18,37 @@ vllm serve "$MODEL_ROOT" --omni --host 127.0.0.1 --port 8765 \
 ```
 
 在另一个终端启动桥接服务，使用 `--port 8766 --engine avatar-mini=8765` 以及相同的媒体目录。在工作台中选“自有 GPU · 实时流”，连接桥接服务后可上传自己的头像、语音和提示词。[连接与验证](../README.md)
+
+## 同时提供 Mini 和 Pro
+
+同节点的八张卡也可分为两个相互独立的四卡组。工作台会显示两个模型。此模式下单路 Mini 使用 SP4；单路八卡 SP8 的测量单列在实测页中。以下示例假设八张可用卡的物理序号为 0–7。在调度器分配的环境里，将这两个列表替换为实际获配的 GPU 序号或 UUID。
+
+为两个引擎各开一个终端。Mini 使用上面的加速源码，Pro 使用原始源码及官方量化权重。让两个实例共享同一个私有媒体目录。
+
+```bash
+# 第一个终端
+cd "$STUDIO_SOURCE"
+CUDA_VISIBLE_DEVICES=0,1,2,3 PYTHONPATH="$STUDIO_SOURCE" \
+  vllm serve "$MODEL_ROOT" --omni --host 127.0.0.1 --port 8765 \
+  --served-model-name vidu-s3-mini --ulysses-degree 4 \
+  --deploy-config "$STUDIO_DIR/profiles/mini-fast-sp4.yaml" \
+  --allowed-local-media-path "$STUDIO_PRIVATE/media"
+```
+
+```bash
+# 第二个终端
+cd "$OMNI_ROOT"
+CUDA_VISIBLE_DEVICES=4,5,6,7 PYTHONPATH="$OMNI_ROOT" \
+  vllm serve "$MODEL_ROOT" --omni --host 127.0.0.1 --port 8767 \
+  --served-model-name vidu-s3-pro \
+  --deploy-config "$STUDIO_DIR/profiles/pro-tp4.yaml" \
+  --allowed-local-media-path "$STUDIO_PRIVATE/media"
+```
+
+在第三个终端运行桥接服务。连接方法与八卡 Mini 相同。
+
+```bash
+python "$STUDIO_DIR/server.py" --port 8766 \
+  --engine avatar-mini=8765 --engine avatar-pro=8767 \
+  --media-dir "$STUDIO_PRIVATE/media" --token-file "$STUDIO_PRIVATE/token"
+```
