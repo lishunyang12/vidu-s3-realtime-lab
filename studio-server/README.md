@@ -2,6 +2,8 @@
 
 Pages 负责录音、上传与播放。此服务把浏览器上传的头像和声音送入本机 vLLM-Omni 的 `/v1/realtime/video`，将引擎返回的 H.264/AAC 分片按顺序送回浏览器。生成需要已下载的 Vidu 权重和 GPU。
 
+单路八卡 Mini 的固定源码、补丁、实际启动参数与推理配置见[八卡部署说明](profiles/README.md)。
+
 ## 启动
 
 以下命令在 GPU 主机上运行。先准备 PR #11999 对应的 vLLM-Omni 环境、模型权重和 FFmpeg，再设置本机路径。
@@ -33,6 +35,8 @@ python "$STUDIO_DIR/server.py" --port 8766 --engine avatar-mini=8765 \
 ```
 
 通过 `--ffmpeg /path/to/ffmpeg` 指定转码程序。已有官方示例提示词时可加 `--prompt-file /path/to/avatar_example_prompt.json`。对于另行部署的 Pro 引擎，在同一命令中再加 `--engine avatar-pro=端口`。工作台列出已配置且通过健康检查的服务。
+
+每个模型默认提供上游的 `384`、`360p`、`512` 预设。要分别限定两个引擎的列表，可加 `--areas avatar-mini=384,512 --areas avatar-pro=384`。针对更大的 `768`、`480p`、`540p`、`720p`、`1080p` 预设，请先根据目标人像比例配置引擎的 `ar_diffusion_max_grid_tokens`、验证显存和生成，再通过相应引擎的 `--areas` 显式开放。工作台根据接口返回的模型和预设生成下拉选项。
 
 本机直接访问时在工作台填入 `http://127.0.0.1:8766`。如果 GPU 在远端，将浏览器所在机器的本地端口转发到远端回环端口，再填写本地地址。例如，在自己有 SSH 访问权限的机器上运行：
 

@@ -21,6 +21,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 PAGES_ORIGIN = "https://lishunyang12.github.io"
 VARIANTS = {"avatar-mini": "Avatar Mini", "avatar-pro": "Avatar Pro"}
 AREAS = ["384", "360p", "512"]
+UPSTREAM_AREAS = {"384", "512", "768", "360p", "480p", "540p", "720p", "1080p"}
 MIB = 1024 * 1024
 FIELD_LIMITS = {"portrait": 10*MIB, "audio": 16*MIB, "prompt": 64*1024,
                 "seed": 12, "variant": 32, "frames": 8, "area": 8}
@@ -153,7 +154,21 @@ async def stream_inference(request, session, port, payload, frames, start, heade
             return resp
 
 
-def application(engines, token, media_dir, ffmpeg, default_prompt):
+def parse_area_overrides(values, engines):
+    result = {}
+    for spec in values:
+        variant, separator, value = spec.partition("=")
+        areas = value.split(",")
+        if (not separator or variant not in engines or variant in result or
+                len(set(areas)) != len(areas) or not set(areas) <= UPSTREAM_AREAS):
+            raise ValueError("--areas requires VARIANT=PRESET[,PRESET...] for a configured engine. "
+                             "Available upstream presets: " + ", ".join(sorted(UPSTREAM_AREAS)))
+        result[variant] = areas
+    return result
+
+
+def application(engines, token, media_dir, ffmpeg, default_prompt, area_overrides=None):
+    areas_by_variant = {key: (area_overrides or {}).get(key, AREAS) for key in engines}
     lock = asyncio.Lock()
 
     @web.middleware
@@ -185,7 +200,7 @@ def application(engines, token, media_dir, ffmpeg, default_prompt):
 
         async with ClientSession(timeout=ClientTimeout(total=3)) as ses:
             states = await asyncio.gather(*(healthy(ses, port) for port in engines.values()))
-        variants = [{"id": key, "label": VARIANTS[key], "areas": AREAS, "fps": 24, "max_frames": 1441}
+        variants = [{"id": key, "label": VARIANTS[key], "areas": areas_by_variant[key], "fps": 24, "max_frames": 1441}
                     for key, ready in zip(engines, states) if ready]
         return web.json_response({"ready": bool(variants), "variants": variants, "stream_format": "fmp4",
                                   "mime_type": "video/mp4", "audio": True, "busy": lock.locked(),
@@ -204,7 +219,7 @@ def application(engines, token, media_dir, ffmpeg, default_prompt):
                     async with asyncio.timeout(60):
                         fields = await get_upload(request, root)
                         variant, area = fields.get("variant"), fields.get("area", "384")
-                        if variant not in engines or area not in AREAS:
+                        if variant not in engines or area not in areas_by_variant[variant]:
                             raise ValueError("Select an advertised model and resolution.")
                         frames, seed = int(fields.get("frames", 241)), int(fields.get("seed", 42))
                         if not (25 <= frames <= 1441 and (frames-1) % 12 == 0 and 0 <= seed <= 2**31-1):
@@ -234,6 +249,8 @@ def application(engines, token, media_dir, ffmpeg, default_prompt):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--engine", action="append", required=True, metavar="VARIANT=PORT")
+    p.add_argument("--areas", action="append", default=[], metavar="VARIANT=PRESET,PRESET",
+                   help="Enable only these resolution presets on this configured engine")
     p.add_argument("--media-dir", type=Path, required=True, help="Private directory shared with local engine processes")
     p.add_argument("--token-file", type=Path, required=True)
     p.add_argument("--ffmpeg", default="ffmpeg")
@@ -253,7 +270,11 @@ def main():
         engines[variant] = int(port)
     args.media_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
     prompt = args.prompt_file.read_text() if args.prompt_file else "The presenter speaks naturally to the camera."
-    app = application(engines, token, args.media_dir.resolve(), args.ffmpeg, prompt)
+    try:
+        area_overrides = parse_area_overrides(args.areas, engines)
+    except ValueError as exc:
+        p.error(str(exc))
+    app = application(engines, token, args.media_dir.resolve(), args.ffmpeg, prompt, area_overrides)
     web.run_app(app, host="127.0.0.1", port=args.port, handler_cancellation=True, access_log=None)
 
 

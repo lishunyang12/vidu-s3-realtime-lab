@@ -1,0 +1,28 @@
+async_chunk: false
+distributed_executor_backend: mp
+dtype: bfloat16
+
+stages:
+  - stage_id: 0
+    devices: "0,1,2,3,4,5,6,7"
+    max_num_seqs: 1
+    enforce_eager: true
+    model_class_name: ViduS3Pipeline
+    engine_backend: vllm_omni.experimental.ar_diffusion.engine.ARDiffusionEngine
+    step_execution: true
+    tensor_parallel_size: 1
+    ulysses_degree: 8
+    sequence_parallel_size: 8
+    ring_degree: 1
+    streaming_output: true
+    default_sampling_params:
+      num_inference_steps: 1
+      fps: 24
+      output_type: np
+      seed: 42
+    model_config:
+      model_variant: avatar-mini
+      stage_residency: auto
+      ar_diffusion_max_grid_tokens: 1152
+      ar_diffusion_kv_config:
+        warmup_cudagraph: false

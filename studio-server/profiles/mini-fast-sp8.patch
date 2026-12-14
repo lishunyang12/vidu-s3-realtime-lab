@@ -1,0 +1,31 @@
+--- a/vllm_omni/diffusion/models/vidu_s3/pipeline_vidu_s3.py
++++ b/vllm_omni/diffusion/models/vidu_s3/pipeline_vidu_s3.py
+@@ -399,7 +399,7 @@
+
+         # ── audio components (Avatar only) ────────────────────────────────────
+         if self.task == "avatar" and conditioning_rank:
+-            audio_device = self.text_encoder_device if self.ascend_avatar_fast else torch.device("cpu")
++            audio_device = self.device if self.variant == "mini" and self.device.type == "cuda" else (self.text_encoder_device if self.ascend_avatar_fast else torch.device("cpu"))
+             self.audio_vae = DacAudioVAE(self.model_root / "audio_vae", device=audio_device)
+             local_w2v = self.model_root / "local" / "wav2vec"
+             w2v_path = str(local_w2v) if local_w2v.is_dir() else HF_WAV2VEC
+@@ -434,7 +434,7 @@
+         return ViduS3VideoCodec(
+             self.wan_vae_path(),
+             self.model_root / "lightvae" / "decoder.safetensors",
+-            group=get_world_group().device_group if self.variant == "pro" else None,
++            group=get_world_group().device_group if self.variant == "pro" or (self.variant == "mini" and self.device.type == "cuda") else None,
+             device=self.device,
+         )
+
+@@ -1092,8 +1092,8 @@
+         )
+     if parallel.ring_degree != 1 or parallel.allgather_degree != 1:
+         raise ValueError("Vidu S3 Mini supports ulysses_degree only: leave ring_degree and allgather_degree at 1")
+-    if parallel.ulysses_degree not in (1, 2, 4):
+-        raise ValueError(f"Vidu S3 Mini supports ulysses_degree 1, 2 or 4, got {parallel.ulysses_degree}")
++    if parallel.ulysses_degree not in (1, 2, 4, 8):
++        raise ValueError(f"Vidu S3 Mini experimental build supports ulysses_degree 1, 2, 4 or 8, got {parallel.ulysses_degree}")
+
+
+ def build_payload(request: DiffusionRequestBatch, task: str, *, max_frames: int | None = None) -> dict:
