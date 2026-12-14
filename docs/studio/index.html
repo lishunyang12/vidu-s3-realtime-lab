@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#171615">
+  <meta name="referrer" content="no-referrer">
+  <title>Avatar Studio · Vidu S3</title>
+  <link rel="stylesheet" href="./studio.css">
+  <script defer src="./studio.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../" aria-label="Vidu S3 实验室首页"><span class="mark" aria-hidden="true">◒</span> Vidu S3 <span class="brand-tail">/ 实验室</span></a>
+  <div class="toplinks"><a href="../">测速报告 ↗</a><button id="network-toggle" class="pill" type="button" aria-expanded="false" aria-controls="network"><span class="light" id="light"></span><span id="connection">未连接</span> <span aria-hidden="true">⌄</span></button></div>
+</header>
+<main>
+  <section class="network" id="network" aria-labelledby="network-title" hidden>
+    <h2 id="network-title">连接推理服务</h2>
+    <form id="connect-form"><label for="endpoint">服务地址<input id="endpoint" autocomplete="off" type="url" required value="http://127.0.0.1:8765" spellcheck="false"></label>
+    <label for="token">服务桥访问令牌（必填）<input id="token" type="password" required autocomplete="off" spellcheck="false" placeholder="服务端 Studio 令牌"></label>
+    <button type="submit" id="connect">连接服务</button></form>
+    <p id="network-info" role="status">填写可从本浏览器访问的 GPU 服务地址或本机转发地址。</p>
+    <p class="connect-guide">请输入推理服务配置的 Studio 令牌。Hugging Face 令牌仅供服务端下载模型使用。<a href="https://github.com/lishunyang12/vidu-s3-realtime-lab/blob/main/studio-server/README.md" target="_blank" rel="noopener noreferrer">连接指南 ↗</a></p>
+  </section>
+  <div class="heading"><div><p class="eyebrow">实时数字人工作台</p><h1>Avatar <em>Studio</em><span class="period">.</span></h1></div></div>
+  <div class="workspace">
+    <section class="stage-panel" aria-labelledby="stage-heading">
+      <div class="section-header"><h2 id="stage-heading"><span class="view-icon" aria-hidden="true"></span> 预览监视器</h2><span id="stage-mode">参考人像</span></div>
+      <div class="stage" id="stage">
+        <div id="backdrop" aria-hidden="true"></div>
+        <img id="portrait" src="./default-portrait.jpg" alt="当前数字人参考人像">
+        <video id="output" controls playsinline hidden aria-label="生成视频"></video>
+        <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+      </div>
+      <div class="monitor-controls"><div><span class="status-dot"></span><span id="stage-note">等待生成</span></div>
+        <div class="action-links"><a href="./voice/">声音驱动预演 ↗</a><button class="plain" type="button" id="sample">播放已录样片 ▷</button><button id="show-portrait" hidden class="plain" type="button">查看人像</button><a id="download" hidden download="vidu-avatar.mp4">下载 MP4 ↓</a><button id="fullscreen" type="button" class="square" aria-label="全屏查看预览" title="全屏">⛶</button></div>
+      </div>
+      <section class="progress-panel"><div class="section-header"><h2>生成进度</h2><span id="progress-label">就绪</span></div>
+        <progress max="100" value="0" id="progress" aria-label="任务进度"></progress>
+        <p id="job-status" role="status" aria-live="polite">连接推理服务后即可开始。</p>
+        <details id="events"><summary>任务日志</summary><ol id="event-list" aria-label="任务事件"></ol></details>
+      </section>
+    </section>
+    <section class="console" aria-labelledby="controls-heading">
+      <div class="section-header"><h2 id="controls-heading">生成设置</h2></div>
+      <form id="job-form">
+        <fieldset><legend>输入素材</legend>
+          <div class="input-row"><span>参考人像</span><label class="file-button" for="image-file">选择图片</label></div>
+          <input class="visually-hidden" id="image-file" type="file" accept="image/png,image/jpeg,image/webp">
+          <p class="filename" id="image-name">默认人像</p>
+          <div class="input-row"><span>驱动音频</span><div class="button-group"><label class="file-button" for="audio-file">上传音频</label><button class="file-button" id="record" type="button">录音</button></div></div>
+          <input class="visually-hidden" id="audio-file" type="file" accept="audio/*"><p class="filename" id="audio-name">尚未选择音频</p>
+          <audio id="audio-preview" controls hidden aria-label="试听驱动音频"></audio>
+        </fieldset>
+        <fieldset><legend>模型与提示词</legend>
+          <label for="variant">模型<select id="variant" disabled><option>等待服务提供模型</option></select></label>
+          <label for="prompt">提示词</label>
+          <textarea id="prompt" rows="3" placeholder="留空使用官方提示词，或描述表情、动作和镜头。"></textarea>
+          <small id="prompt-help">支持文本和包含 time_range、prompt 的 JSON 数组。</small>
+        </fieldset>
+        <details class="advanced" open><summary>画面参数</summary><div class="params"><label for="resolution">分辨率<select id="resolution" disabled><option>—</option></select></label><label for="frames">帧数<input type="number" id="frames" value="241" min="25" max="1441" step="12" required></label><label for="seed">随机种子<input type="number" id="seed" value="42" min="0" max="2147483647" step="1" required></label></div></details>
+        <button class="generate" id="generate" type="submit"><span>连接推理服务</span><span aria-hidden="true">↗</span></button>
+      </form>
+    </section>
+  </div>
+</main>
+</body>
+</html>
